@@ -52,6 +52,17 @@
 
 提交为单行中文摘要（如 "知识库文件上传完成"、"rbac 模块基础功能完成"）。分支命名 `Feat_xxx`；PR 流程：Fork → 功能分支 → 提交 → 创建 PR。
 
+### 标准交付流程：`rongchuang-review-commit-push`
+
+今后所有产物（代码、文档等）生成或修改后，用户给出 `rongchuang-review-commit-push` 一条命令即依次执行以下三步：
+
+1. **双审**：并行启动两个子智能体审查本次产物——
+   - `AI-Review-Agent`：由 AI 代为审查（完整性、正确性、与项目规范一致性）
+   - `My-Review-Agent`：代表用户本人立场审查一遍
+   两者均通过才继续；任一不通过则先修订产物、重审，直至通过。
+2. **提交**：审查通过后将所有产物提交到本地 git 仓库。**commit 消息由用户指定**，不自动生成；用户未给出时先询问。
+3. **推送**：提交后推送到远程 GitHub 仓库 `https://github.com/Yui5151/agent-master-1217.git`。
+
 ### 环境与配置
 
 - 复制 `.env.example` → `.env`；设置经 `BaseSettings` 加载，`core/config.py:get_settings()` 为 `lru_cache` 单例
