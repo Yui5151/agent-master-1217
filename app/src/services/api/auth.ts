@@ -1,5 +1,6 @@
 import { API_BASE } from '../config'
 import { tokenStorage } from './client'
+import { loadPermissions, resetPermissions } from '../permission'
 
 export interface LoginRequest {
   username: string
@@ -50,12 +51,15 @@ export const apiAuthService = {
   async login(data: LoginRequest): Promise<TokenResponse> {
     const result = await rawPost<TokenResponse>('/auth/login', data)
     tokenStorage.set(result.access_token)
+    // 登录成功后拉取当前用户权限码（带 token 的 apiClient 通道）
+    void loadPermissions()
     return result
   },
 
   logout() {
     tokenStorage.remove()
     localStorage.removeItem('user')
+    resetPermissions()
   },
 
   isLoggedIn(): boolean {

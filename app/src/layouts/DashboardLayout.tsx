@@ -24,33 +24,44 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { loadPermissions, usePermissions, matchPermission } from '@/services/permission'
 
 export default function DashboardLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   const [systemMenuOpen, setSystemMenuOpen] = useState(false)
+  const owned = usePermissions()
+
+  // 已登录用户刷新页面时，token 仍在 localStorage，重新拉取权限码
+  useEffect(() => { void loadPermissions() }, [])
 
   const menuItems = [
-    { path: '/', icon: LayoutDashboard, label: '工作台' },
-    { path: '/agents', icon: Bot, label: 'Agent管理' },
-    { path: '/models', icon: Brain, label: '模型管理' },
-    { path: '/prompts', icon: FileText, label: 'Prompt管理' },
-    { path: '/knowledge', icon: Database, label: '知识库' },
-    { path: '/tools', icon: Wrench, label: '工具管理' },
-    { path: '/conversations', icon: MessageSquare, label: '对话日志' },
-    { path: '/analytics', icon: BarChart3, label: '数据统计' },
-  ]
+    { path: '/', icon: LayoutDashboard, label: '工作台', code: null },
+    { path: '/agents', icon: Bot, label: 'Agent管理', code: 'agent:list' },
+    { path: '/models', icon: Brain, label: '模型管理', code: 'model:list' },
+    { path: '/prompts', icon: FileText, label: 'Prompt管理', code: 'prompt:list' },
+    { path: '/knowledge', icon: Database, label: '知识库', code: 'knowledge:list' },
+    { path: '/tools', icon: Wrench, label: '工具管理', code: 'tool:list' },
+    { path: '/conversations', icon: MessageSquare, label: '对话日志', code: null },
+    { path: '/analytics', icon: BarChart3, label: '数据统计', code: null },
+  ].filter((item) => !item.code || matchPermission(owned, item.code)) as Array<{
+    path: string; icon: typeof LayoutDashboard; label: string; code: string | null
+  }>
 
   const systemMenuItems = [
-    { path: '/system/users', label: '用户管理' },
-    { path: '/system/roles', label: '角色管理' },
-    { path: '/system/permissions', label: '权限管理' },
-    { path: '/system/api-keys', label: 'API密钥' },
-    { path: '/system/audit', label: '审计日志' },
-    { path: '/system/alerts', label: '告警规则' },
-    { path: '/system/settings', label: '系统配置' },
-  ]
+    { path: '/system/users', label: '用户管理', code: 'user:list' },
+    { path: '/system/roles', label: '角色管理', code: 'role:list' },
+    { path: '/system/permissions', label: '权限管理', code: 'permission:list' },
+    { path: '/system/api-keys', label: 'API密钥', code: null },
+    { path: '/system/audit', label: '审计日志', code: null },
+    { path: '/system/alerts', label: '告警规则', code: null },
+    { path: '/system/settings', label: '系统配置', code: null },
+  ].filter((item) => !item.code || matchPermission(owned, item.code)) as Array<{
+    path: string; label: string; code: string | null
+  }>
+  // 系统管理子项全部被隐藏时，父菜单随之隐藏
+  const showSystemMenu = systemMenuItems.length > 0
 
   const isSystemPath = location.pathname.startsWith('/system')
 
@@ -130,6 +141,7 @@ export default function DashboardLayout() {
           })}
           
           {/* System Menu with Submenu */}
+          {showSystemMenu && (
           <div className="pt-4">
             <div className="text-xs font-semibold text-gray-400 px-3 mb-2">系统设置</div>
             <div>
@@ -179,6 +191,7 @@ export default function DashboardLayout() {
               )}
             </div>
           </div>
+          )}
         </nav>
 
         {/* User Area at Bottom */}

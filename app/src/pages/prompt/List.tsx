@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { promptService } from '@/services/prompt';
 import type { PromptRead } from '@/services/prompt';
 import Pagination from '@/components/Pagination';
+import { PermGate } from '@/components/PermGate'
 
 const PAGE_SIZE = 5;
 
@@ -81,9 +82,11 @@ export default function PromptList() {
           <h1 className="text-3xl font-bold">Prompt管理</h1>
           <p className="text-muted-foreground mt-1">管理和优化提示词模板</p>
         </div>
-        <Button onClick={() => navigate('/prompts/create')}>
+        <PermGate code="prompt:manage">
+<Button onClick={() => navigate('/prompts/create')}>
           <Plus className="h-4 w-4 mr-2" />创建Prompt
         </Button>
+</PermGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -150,19 +153,25 @@ export default function PromptList() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {prompt.status === 'draft' && (
-                        <Button variant="ghost" size="sm" onClick={() => handlePublish(prompt.id)}>
+                        <PermGate code="prompt:manage">
+<Button variant="ghost" size="sm" onClick={() => handlePublish(prompt.id)}>
                           <BookOpen className="h-4 w-4" />
                         </Button>
+</PermGate>
                       )}
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
+                      <PermGate code="prompt:manage">
+<Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/edit`)}>
                         <Edit className="h-4 w-4" />
                       </Button>
+</PermGate>
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/prompts/${prompt.id}/versions`)}>
                         版本
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
+                      <PermGate code="prompt:manage">
+<Button variant="ghost" size="sm" onClick={() => { setPromptToDelete(prompt.id); setDeleteDialogOpen(true); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
+</PermGate>
                     </div>
                   </TableCell>
                 </TableRow>

@@ -23,6 +23,7 @@ class ApiClient {
 
   private async handleResponse<T>(res: Response): Promise<T> {
     if (res.status === 401) {
+      // 兼容原生 HTTP 401：清 token 跳登录（PRD V2 七.4）
       tokenStorage.remove()
       window.location.href = '/login'
       throw new Error('Unauthorized')
@@ -31,6 +32,16 @@ class ApiClient {
     const json = await res.json()
     // 业务错误码
     if (json.code !== undefined && json.code !== 200 && json.code !== 0) {
+      // 401 归一：业务码通道 → 清 token 跳登录
+      if (json.code === 401) {
+        tokenStorage.remove()
+        window.location.href = '/login'
+        throw new Error(json.message || '未登录或 token 已过期')
+      }
+      // 403 权限不足：toast 提示、不跳登录（PRD V2 七.5）
+      if (json.code === 403) {
+        alert('权限不足')
+      }
       throw new Error(json.message || '请求失败')
     }
     return json.data !== undefined ? json.data : json
