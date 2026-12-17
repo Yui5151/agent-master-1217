@@ -15,7 +15,7 @@ from src.modules.user.model import User
 def _make_user(suffix: str, tag: str = "") -> User:
     return User(
         username=f"user_{suffix}{tag}",
-        email=f"{suffix}{tag}@rbac-test.local",
+        email=f"{suffix}{tag}@rbac-test.com",
         hashed_password="x",
         is_active=True,
         is_superuser=False,
@@ -79,6 +79,8 @@ async def test_effective_codes_unions_roles():
         await db.commit()
 
 
+# ---------- Task 1：guard.py 基础能力 ----------
+
 @pytest.mark.asyncio
 async def test_user_without_roles_gets_empty_set():
     """无角色用户权限集为空 → 上层判定必 403（Review Focus #2）。"""
@@ -100,3 +102,203 @@ async def test_user_without_roles_gets_empty_set():
         await db.delete(loaded)
         await db.flush()
         await db.commit()
+
+
+# ---------- Task 2：401 归一 + /auth/permissions + PUT /users/{id} ----------
+
+import pytest
+import pytest_asyncio
+from fastapi.testclient import TestClient
+
+from src.infra.database import AsyncSessionLocal
+from src.main import app
+from src.modules.permission.model import Permission
+from src.modules.role.model import Role
+from src.modules.user.model import User
+from src.utils.jwt_utils import encode_jwt
+
+
+def _token_for(user_id: int, username: str = "t") -> str:
+    return encode_jwt({"sub": str(user_id), "username": username})
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest_asyncio.fixture
+async def disabled_user():
+    suffix = uuid.uuid4().hex[:8]
+    async with AsyncSessionLocal() as db:
+        u = User(username=f"dis_{suffix}", email=f"dis_{suffix}@t.com",
+                 hashed_password="x", is_active=False)
+        db.add(u)
+        await db.flush()
+        await db.commit()
+        yield u
+
+
+@pytest_asyncio.fixture
+async def plain_user():
+    """无角色无权限的普通用户。"""
+    suffix = uuid.uuid4().hex[:8]
+    async with AsyncSessionLocal() as db:
+        u = _make_user(suffix, "p")
+        db.add(u)
+        await db.flush()
+        await db.commit()
+        yield u
+
+
+def test_anonymous_get_returns_biz_401(client):
+    """缺 token 头：归一后为 HTTP 200 + code:401（现状是原生 HTTP 401，本测试先红）。"""
+    r = client.get("/api/v1/users/me")
+    assert r.status_code == 200
+    assert r.json()["code"] == 401
+
+
+def test_disabled_user_gets_401_not_403(client, disabled_user):
+    """被禁用账号调受保护接口 → code:401 且文案含『禁用』（Review Focus #1）。"""
+    r = client.get("/api/v1/users/me",
+                   headers={"Authorization": f"Bearer {_token_for(disabled_user.id)}"})
+    assert r.json()["code"] == 401
+    assert "禁用" in r.json()["message"]
+
+
+def test_auth_permissions_superadmin_returns_star(client):
+    """/auth/permissions：超管（种子 admin）返回 ["*:*"]（4.3）。"""
+    async def _admin_id() -> int:
+        from sqlalchemy import select
+        async with AsyncSessionLocal() as db:
+            u = (await db.execute(
+                select(User).where(User.is_superuser == True).limit(1)  # noqa: E712
+            )).scalar_one()
+            return u.id
+    from src.infra.database import AsyncSessionLocal
+    import asyncio
+    admin_id = asyncio.run(_admin_id())
+    r = client.get("/api/v1/auth/permissions",
+                   headers={"Authorization": f"Bearer {_token_for(admin_id, 'admin')}"})
+    assert r.json()["data"] == ["*:*"]
+
+
+def test_auth_permissions_returns_role_codes(client):
+    """/auth/permissions：非超管返回角色持有的权限码。"""
+    import asyncio
+
+    def setup() -> tuple[int, str, int, int]:
+        suffix = uuid.uuid4().hex[:8]
+        code = f"x{suffix}:list"
+
+        async def _run():
+            async with AsyncSessionLocal() as db:
+                p = Permission(code=code, name="临时码")
+                db.add(p)
+                await db.flush()
+                role = Role(code=f"r_{suffix}", name="临时角色", description="t")
+                role.permissions = [p]
+                db.add(role)
+                await db.flush()
+                u = _make_user(suffix, "x")
+                u.roles = [role]
+                db.add(u)
+                await db.flush()
+                await db.commit()
+                return u.id, code, role.id, p.id
+
+        return asyncio.run(_run())
+
+    user_id, code, role_id, perm_id = setup()
+
+    r = client.get("/api/v1/auth/permissions",
+                   headers={"Authorization": f"Bearer {_token_for(user_id)}"})
+    assert code in r.json()["data"]
+
+    def cleanup():
+        async def _run():
+            async with AsyncSessionLocal() as db:
+                loaded = await db.get(User, user_id)
+                loaded.roles = []
+                await db.delete(loaded)
+                role_obj = await db.get(Role, role_id)
+                role_obj.permissions = []
+                await db.delete(role_obj)
+                await db.delete(await db.get(Permission, perm_id))
+                await db.flush()
+                await db.commit()
+
+        asyncio.run(_run())
+
+    cleanup()
+
+
+def test_update_user_requires_user_update_code(client, plain_user):
+    """PUT /users/{id} 无码 → code:403（Review Focus #3 语义）。"""
+    r = client.put(f"/api/v1/users/{plain_user.id}", json={"email": "a@b.c"},
+                   headers={"Authorization": f"Bearer {_token_for(plain_user.id)}"})
+    assert r.json()["code"] == 403
+
+
+def test_update_user_with_code_succeeds(client):
+    """持 user:update 码可改 email。"""
+    from sqlalchemy import select
+    from src.infra.database import AsyncSessionLocal
+    import asyncio
+
+    async def _setup() -> tuple[int, int, list, bool]:
+        sfx = uuid.uuid4().hex[:8]
+        async with AsyncSessionLocal() as db:
+            existed = (await db.execute(
+                select(Permission).where(Permission.code == "user:update"))).scalar_one_or_none()
+            created_perm = False
+            if existed:
+                p_id = existed.id
+                p = existed
+            else:
+                p = Permission(code="user:update", name="修改用户")
+                db.add(p)
+                await db.flush()
+                p_id = p.id
+                created_perm = True
+            role = Role(code=f"ru_{sfx}", name="持码角色", description="t")
+            role.permissions = [p]
+            db.add(role)
+            await db.flush()
+            u1 = _make_user(sfx, "w")   # 持码者
+            u1.roles = [role]
+            u2 = _make_user(sfx, "w2")  # 被改者
+            db.add_all([u1, u2])
+            await db.flush()
+            await db.commit()
+            return u1.id, u2.id, [role.id, p_id], created_perm
+
+    w1, w2, ids, created_perm = asyncio.run(_setup())
+    try:
+        new_email = f"upd_{uuid.uuid4().hex[:6]}@t.com"
+        r = client.put(f"/api/v1/users/{w2}", json={"email": new_email},
+                       headers={"Authorization": f"Bearer {_token_for(w1)}"})
+        assert r.json()["code"] == 200
+        assert r.json()["data"]["email"] == new_email
+    finally:
+        async def _cleanup():
+            from src.modules.role.model import Role as R2
+            async with AsyncSessionLocal() as db:
+                for uid in (w1, w2):
+                    obj = await db.get(User, uid)
+                    if obj:
+                        obj.roles = []
+                        await db.delete(obj)
+                role_obj = await db.get(R2, ids[0])
+                if role_obj:
+                    role_obj.permissions = []
+                    await db.delete(role_obj)
+                # 仅清理自建权限，不动已存在的种子权限
+                if created_perm:
+                    pobj = await db.get(Permission, ids[1])
+                    if pobj:
+                        await db.delete(pobj)
+                await db.flush()
+                await db.commit()
+        asyncio.run(_cleanup())

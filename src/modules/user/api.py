@@ -5,9 +5,10 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.infra.database import get_db
 from src.core.base_schema import ResponseSchema, PageResult
-from src.modules.user.schema import UserCreate, UserRead, UserAssignRoles, UserWithRolesRead
+from src.modules.user.schema import UserCreate, UserRead, UserUpdate, UserAssignRoles, UserWithRolesRead
 from src.modules.user.service import UserService
 from src.core.deps import get_current_user
+from src.modules.permission.guard import require_permission
 
 router = APIRouter(prefix="/users", tags=["User"])
 
@@ -89,6 +90,18 @@ async def get_user_roles_list(
     if user.roles:
         return ResponseSchema(data=[RoleRead.model_validate(r) for r in user.roles])
     return ResponseSchema(data=[])
+
+
+# PUT /api/v1/users/{user_id}  编辑用户资料/密码/启用状态（PRD V2 2.4，需 user:update 权限）
+@router.put("/{user_id}", response_model=ResponseSchema[UserRead],
+            dependencies=[Depends(require_permission("user:update"))], summary="编辑用户")
+async def update_user(
+    user_id: int,
+    data: UserUpdate,
+    svc: UserService = Depends(get_user_service),
+):
+    user = await svc.update_user(user_id, data)
+    return ResponseSchema(data=UserRead.model_validate(user))
 
 
 @router.delete("/{user_id}", response_model=ResponseSchema[bool])

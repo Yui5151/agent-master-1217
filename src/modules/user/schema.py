@@ -9,6 +9,13 @@ class UserCreate(BaseModel):
     password: str
 
 
+class UserUpdate(BaseModel):
+    """编辑用户资料（PRD V2 2.4：email/密码/启用状态可改，username 不可改）。"""
+    email: EmailStr | None = None
+    password: str | None = None
+    is_active: bool | None = None
+
+
 class UserRead(BaseModel):
     id: int
     username: str

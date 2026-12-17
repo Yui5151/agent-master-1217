@@ -18,6 +18,9 @@ async def get_current_user(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """从 JWT token 中解析当前登录用户，用于保护接口"""
+    if not token:
+        # auto_error=False 后缺 token 头走这里，与 token 失效统一为业务码 401（PRD V2 4.4）
+        raise BizException(code=401, message="未登录或 token 已过期")
     try:
         print(f"前端传递的token: {token}")
         payload = verify_jwt(token)

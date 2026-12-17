@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import APIRouter, Depends
 from src.modules.auth.schema import LoginRequest, TokenResponse
 from src.core.base_schema import ResponseSchema
+from src.core.deps import get_current_user
+from src.modules.permission.guard import effective_permission_codes
 
 
 
@@ -25,4 +27,17 @@ async def login(
 ):
     resp =  await svc.login(data)
     return ResponseSchema(data=resp)
+
+
+# GET /api/v1/auth/permissions  当前登录用户的有效权限码（PRD V2 4.3）
+# 仅需登录；超管返回 ["*:*"]（虚拟全量码，不要求数据库存在该权限行）
+@router.get("/permissions", response_model=ResponseSchema[list[str]], summary="查询当前用户有效权限")
+async def my_permissions(
+    user = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if user.is_superuser:
+        return ResponseSchema(data=["*:*"])
+    codes = await effective_permission_codes(user, db)
+    return ResponseSchema(data=sorted(codes))
 

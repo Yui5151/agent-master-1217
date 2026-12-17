@@ -31,6 +31,24 @@ class UserService:
             raise BizException(code=404, message="用户不存在")
         return user
 
+    async def update_user(self, user_id: int, data: "UserUpdate") -> User:
+        """编辑用户资料（PRD V2 2.4：email/password/is_active 可改，username 不可改）"""
+        from src.modules.user.schema import UserUpdate  # 局部导入避免循环
+        user = await self.repo.get_by_id(user_id)
+        if not user:
+            raise BizException(code=404, message="用户不存在")
+        if data.email is not None:
+            exists = await self.repo.get_by_email(data.email)
+            if exists and exists.id != user_id:
+                raise BizException(code=400, message="邮箱已存在")
+            user.email = data.email
+        if data.password is not None:
+            user.hashed_password = hash_password(data.password)
+        if data.is_active is not None:
+            user.is_active = data.is_active
+        await self.repo.update(user)
+        return user
+
     async def list_users(self, offset: int = 0, limit: int = 100):
         return await self.repo.get_all(offset=offset, limit=limit)
 
