@@ -107,7 +107,8 @@ async def get_versions(
     return ResponseSchema(data=results)
 
 
-@router.post("/{agent_id}/rollback", response_model=ResponseSchema[AgentRead], summary="回滚版本")
+@router.post("/{agent_id}/rollback", response_model=ResponseSchema[AgentRead], summary="回滚版本",
+             dependencies=[Depends(require_permission("agent:manage"))])
 async def rollback_agent(
     agent_id: int, data: RollbackRequest,
     svc: AgentService = Depends(get_agent_service),

@@ -554,3 +554,9 @@ def test_permission_change_takes_effect_immediately(client, plain_user):
     assert client.get("/api/v1/agents/", headers=h).json()["code"] == 200
     revoke(rid)
     assert client.get("/api/v1/agents/", headers=h).json()["code"] == 403
+def test_agent_rollback_requires_manage_code(client, plain_user):
+    """终审修复回归：POST /agents/{id}/rollback 必须挂 agent:manage（此前漏挂）。"""
+    r = client.post("/api/v1/agents/1/rollback", json={"version_id": 1},
+                    headers={"Authorization": f"Bearer {_token_for(plain_user.id)}"})
+    assert r.json()["code"] == 403
+    assert r.json()["message"] == "权限不足"
