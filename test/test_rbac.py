@@ -410,3 +410,147 @@ def test_no_code_user_blocked_on_write_endpoints(client):
                     await db.commit()
             asyncio.run(_run())
         cleanup()
+# ---------- Task 6：PRD 八验收 2/3/4/5 条 ----------
+
+def _role_user(suffix: str, perm_codes: list) -> tuple[int, list, bool]:
+    """造一个持有指定权限码的用户，返回 (user_id, [role_id, perm_ids...], created_perms)。"""
+    import asyncio
+
+    async def _run() -> tuple[int, list, bool]:
+        from sqlalchemy import select
+        async with AsyncSessionLocal() as db:
+            ids: list[int] = []
+            created = False
+            perms = []
+            for c in perm_codes:
+                obj = (await db.execute(select(Permission).where(Permission.code == c))).scalar_one_or_none()
+                if obj:
+                    perms.append(obj)
+                else:
+                    obj = Permission(code=c, name=f"临时{c}")
+                    db.add(obj)
+                    await db.flush()
+                    perms.append(obj)
+                    created = True
+            role = Role(code=f"acc_{suffix}", name="验收角色", description="t")
+            role.permissions = perms
+            db.add(role)
+            await db.flush()
+            ids.append(role.id)
+            ids.extend(p.id for p in perms)
+            u = _make_user(suffix, "acc")
+            u.roles = [role]
+            db.add(u)
+            await db.flush()
+            await db.commit()
+            return u.id, ids, created
+
+    return asyncio.run(_run())
+
+
+def _cleanup_acc(user_id: int, ids: list, created: bool) -> None:
+    import asyncio
+
+    async def _run():
+        async with AsyncSessionLocal() as db:
+            u = await db.get(User, user_id)
+            if u:
+                u.roles = []
+                await db.delete(u)
+            role_obj = await db.get(Role, ids[0])
+            if role_obj:
+                role_obj.permissions = []
+                await db.delete(role_obj)
+            if created:
+                for pid in ids[1:]:
+                    pobj = await db.get(Permission, pid)
+                    if pobj:
+                        await db.delete(pobj)
+            await db.flush()
+            await db.commit()
+
+    asyncio.run(_run())
+
+
+AGENT_BODY = {"name": "验收Agent", "description": "rbac 验收", "type": "conversation"}
+
+
+def test_post_agents_no_code_403(client, plain_user):
+    """八.2：无权限用户 POST /agents → code:403 文案『权限不足』。"""
+    r = client.post("/api/v1/agents", json=AGENT_BODY,
+                    headers={"Authorization": f"Bearer {_token_for(plain_user.id)}"})
+    assert r.json()["code"] == 403
+    assert r.json()["message"] == "权限不足"
+
+
+def test_post_agents_module_wildcard_passes(client):
+    """八.3：持 agent:* 模块通配码的用户 POST /agents → code:200。"""
+    user_id, ids, created = _role_user(uuid.uuid4().hex[:8], ["agent:*"])
+    try:
+        r = client.post("/api/v1/agents", json=AGENT_BODY,
+                        headers={"Authorization": f"Bearer {_token_for(user_id)}"})
+        assert r.json()["code"] == 200
+    finally:
+        _cleanup_acc(user_id, ids, created)
+
+
+def test_post_agents_star_code_non_superuser_passes(client):
+    """八.4：持 *:* 码的非超管用户 POST /agents → code:200（D2 全量通配）。"""
+    user_id, ids, created = _role_user(uuid.uuid4().hex[:8], ["*:*"])
+    try:
+        r = client.post("/api/v1/agents", json=AGENT_BODY,
+                        headers={"Authorization": f"Bearer {_token_for(user_id)}"})
+        assert r.json()["code"] == 200
+        r2 = client.get("/api/v1/users", headers={"Authorization": f"Bearer {_token_for(user_id)}"})
+        assert r2.json()["code"] == 200
+    finally:
+        _cleanup_acc(user_id, ids, created)
+
+
+def test_permission_change_takes_effect_immediately(client, plain_user):
+    """八.5：授权变更后即时生效（V2 无缓存）——先 403，挂角色后 200，摘除后立即回 403。"""
+    import asyncio
+    sfx = uuid.uuid4().hex[:8]
+
+    def grant() -> int:
+        """给 plain_user 挂一个持 agent:* 通配码的新角色（覆盖 agent:list）。"""
+        async def _run() -> int:
+            async with AsyncSessionLocal() as db:
+                p = (await db.execute(
+                    __import__("sqlalchemy").select(Permission).where(Permission.code == "agent:*")
+                )).scalar_one_or_none()
+                if p is None:
+                    p = Permission(code="agent:*", name="agent通配（验收临时）")
+                    db.add(p)
+                    await db.flush()
+                role = Role(code=f"imm_{sfx}", name="即时角色", description="t")
+                role.permissions = [p]
+                db.add(role)
+                await db.flush()
+                u = await db.get(User, plain_user.id)
+                u.roles.append(role)
+                await db.flush()
+                await db.commit()
+                return role.id
+
+        return asyncio.run(_run())
+
+    def revoke(role_id: int) -> None:
+        async def _run():
+            async with AsyncSessionLocal() as db:
+                u = await db.get(User, plain_user.id)
+                u.roles = [r for r in u.roles if r.id != role_id]
+                role_obj = await db.get(Role, role_id)
+                role_obj.permissions = []
+                await db.delete(role_obj)
+                await db.flush()
+                await db.commit()
+
+        asyncio.run(_run())
+
+    h = {"Authorization": f"Bearer {_token_for(plain_user.id)}"}
+    assert client.get("/api/v1/agents/", headers=h).json()["code"] == 403
+    rid = grant()
+    assert client.get("/api/v1/agents/", headers=h).json()["code"] == 200
+    revoke(rid)
+    assert client.get("/api/v1/agents/", headers=h).json()["code"] == 403
