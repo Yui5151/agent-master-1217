@@ -302,3 +302,111 @@ def test_update_user_with_code_succeeds(client):
                 await db.flush()
                 await db.commit()
         asyncio.run(_cleanup())
+# ---------- Task 3：全模块路由门禁冒烟 ----------
+
+def test_admin_token_passes_all_list_endpoints(client):
+    """超管 token 遍历第六节全部 GET 端点：门禁不得返回 401/403（防挂码路径拼错）。
+
+    详情类端点若数据缺失可能返回业务 404，属正常；断言只看权限通道。
+    """
+    import asyncio
+
+    async def _admin_id() -> int:
+        from sqlalchemy import select
+        async with AsyncSessionLocal() as db:
+            u = (await db.execute(
+                select(User).where(User.is_superuser == True).limit(1)  # noqa: E712
+            )).scalar_one()
+            return u.id
+
+    admin_id = asyncio.run(_admin_id())
+    h = {"Authorization": f"Bearer {_token_for(admin_id, 'admin')}"}
+
+    get_endpoints = [
+        "/api/v1/users/search", "/api/v1/users", "/api/v1/users/me",
+        "/api/v1/users/1", "/api/v1/users/1/roles",
+        "/api/v1/roles/search", "/api/v1/roles/", "/api/v1/roles/1",
+        "/api/v1/permissions/search", "/api/v1/permissions/", "/api/v1/permissions/1",
+        "/api/v1/agents/", "/api/v1/agents/1", "/api/v1/agents/1/versions",
+        "/api/v1/models/", "/api/v1/models/1",
+        "/api/v1/providers/", "/api/v1/providers/1",
+        "/api/v1/prompts/", "/api/v1/prompts/1", "/api/v1/prompts/1/versions",
+        "/api/v1/knowledge-bases/", "/api/v1/knowledge-bases/1",
+        "/api/v1/knowledge-bases/1/documents",
+        "/api/v1/knowledge-bases/1/segments",
+        "/api/v1/tools/", "/api/v1/tools/1",
+    ]
+    for url in get_endpoints:
+        r = client.get(url, headers=h)
+        assert r.status_code == 200, (url, r.status_code, r.text[:200])
+        body = r.json()
+        assert body.get("code") in (200, 404), (url, body)
+
+
+def test_no_code_user_blocked_on_write_endpoints(client):
+    """operator 语义用户（持 agent:* 通配）：agent 写操作放行、user 写操作 403。"""
+    import asyncio
+
+    def setup() -> tuple[int, int, int, int, bool]:
+        sfx = uuid.uuid4().hex[:8]
+
+        async def _run():
+            async with AsyncSessionLocal() as db:
+                existed = None
+                from sqlalchemy import select
+                obj = (await db.execute(
+                    select(Permission).where(Permission.code == "agent:*")
+                )).scalar_one_or_none()
+                created = False
+                if obj:
+                    p_id = obj.id
+                else:
+                    obj = Permission(code="agent:*", name="agent通配（测试）")
+                    db.add(obj)
+                    await db.flush()
+                    p_id = obj.id
+                    created = True
+                role = Role(code=f"op_{sfx}", name="操作员（测试）", description="t")
+                role.permissions = [obj]
+                db.add(role)
+                await db.flush()
+                u = _make_user(sfx, "op")
+                u.roles = [role]
+                db.add(u)
+                await db.flush()
+                await db.commit()
+                return u.id, role.id, p_id, u.id, created
+
+        return asyncio.run(_run())
+
+    user_id, role_id, p_id, _, created = setup()
+    try:
+        h = {"Authorization": f"Bearer {_token_for(user_id)}"}
+        # 持 agent:* → 模块通配命中 agent:list，GET /agents 放行
+        r = client.get("/api/v1/agents/", headers=h)
+        assert r.json()["code"] in (200, 404), r.json()
+        # 不持 user:* → 写用户被 403 拦截
+        r = client.post("/api/v1/users",
+                        json={"username": "blocked_x", "email": "b@t.com",
+                              "password": "123456"},
+                        headers=h)
+        assert r.json()["code"] == 403
+        assert r.json()["message"] == "权限不足"
+    finally:
+        def cleanup():
+            async def _run():
+                async with AsyncSessionLocal() as db:
+                    u = await db.get(User, user_id)
+                    if u:
+                        u.roles = []
+                        await db.delete(u)
+                    role_obj = await db.get(Role, role_id)
+                    if role_obj:
+                        role_obj.permissions = []
+                        await db.delete(role_obj)
+                    if created:
+                        await db.delete(await db.get(Permission, p_id))
+                    await db.flush()
+                    await db.commit()
+            asyncio.run(_run())
+        cleanup()
