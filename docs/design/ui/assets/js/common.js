@@ -228,9 +228,11 @@
       var t = ev.target.closest("[data-toast]");
       if (!t) return;
       if (t.tagName === "A") ev.preventDefault();
-      // 位于模态底部的确认按钮：提示后关闭所在模态
-      var mask = t.closest(".modal-foot");
-      if (mask) { var mm = t.closest(".modal-mask"); if (mm) closeModal(mm); }
+      // 显式标记 data-toast-close 的确认按钮：提示后关闭所在模态
+      if (t.hasAttribute("data-toast-close")) {
+        var mm = t.closest(".modal-mask");
+        if (mm) closeModal(mm);
+      }
       toast(t.getAttribute("data-toast"), t.getAttribute("data-toast-type"));
     });
   }

@@ -1209,6 +1209,8 @@ input:focus, select:focus, textarea:focus {
 .sw-ok { background: #1f9d6b; }
 .sw-dawn { background: var(--dawn-grad); }
 .index-foot { text-align: center; margin-top: 26px; }
+.index-extra { text-align: center; margin-top: 18px; }
+.index-extra a { font-weight: 600; }
 .grow-1 { flex: 1; }
 .wrap { flex-wrap: wrap; }
 
