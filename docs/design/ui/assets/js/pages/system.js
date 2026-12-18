@@ -38,7 +38,7 @@
         '<td class="mono small muted">' + u.created + "</td>" +
         '<td class="right"><span class="row-actions">' +
         '<button class="link-act" data-nav="user-edit.html">编辑</button>' +
-        '<button class="link-act" data-modal-open="m-role">分配角色</button>' +
+        '<button class="link-act" data-modal-open="m-assign" data-assign="' + esc(u.name) + '" data-role="' + u.roles + '">分配角色</button>' +
         '<button class="link-act danger" data-toast="用户已停用/启用（演示数据）">' + (u.enabled ? "停用" : "启用") + "</button>" +
         "</span></td></tr>"
       );
@@ -46,6 +46,17 @@
   }
   document.getElementById("kw-user").addEventListener("input", renderUsers);
   renderUsers();
+
+  /* 分配角色：按该用户当前角色预选；弹窗由 data-modal-open 打开（事件委托，筛选后仍生效） */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-assign]");
+    if (!b) return;
+    document.getElementById("assign-user").textContent = b.getAttribute("data-assign");
+    var current = b.getAttribute("data-role");
+    document.querySelectorAll("[data-assign-role]").forEach(function (cb) {
+      cb.checked = cb.value === current;
+    });
+  });
 
   /* 权限列表（PRD V2 5.1 权威表：22 个模块码 + tool:manage + *:* 共 24 条） */
   var PERMS = [

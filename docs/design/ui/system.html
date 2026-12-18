@@ -166,6 +166,30 @@
   </div>
 </div>
 
+<!-- 给用户分配角色（PUT /users/{id}/roles · 需 role:assign） -->
+<div class="modal-mask" id="m-assign">
+  <div class="modal sm">
+    <div class="modal-head">
+      <span class="modal-title">分配角色 · <span id="assign-user" class="mono">zhang.wei</span></span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="角色已分配，权限即时生效（演示数据）">
+      <div class="modal-body">
+        <div class="field mb-0"><label>角色 <span class="req">*</span></label>
+          <label class="check-line mb-7"><input type="checkbox" data-assign-role value="admin"> admin（系统管理员，拥有全部权限）</label>
+          <label class="check-line mb-7"><input type="checkbox" data-assign-role value="operator"> operator（运营人员）</label>
+          <label class="check-line"><input type="checkbox" data-assign-role value="viewer"> viewer（只读观察者）</label>
+          <div class="hint">同一用户可持有多个角色，权限取并集；保存后即时生效，无需重新登录。</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- 角色授权矩阵（演示） -->
 <div class="modal-mask" id="m-matrix">
   <div class="modal lg">
