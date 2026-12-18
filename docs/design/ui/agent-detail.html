@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 详情 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div class="row gap-14">
+          <span class="brand-mark brand-mark-lg" aria-hidden="true"></span>
+          <div>
+            <div class="page-title" id="agent-name"><span id="agent-title-name">产品咨询助手</span> <span class="pill ok va-2">运行中</span> <span class="mono small muted fw-4">v2.1</span></div>
+            <div class="muted small mt-3" id="agent-title-desc">基于产品文档库的多轮咨询 Agent · 创建于 2026-06-11 · 创建人 admin</div>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="已停止（演示数据）">停止</button>
+          <button class="btn" data-modal-open="m-edit">编辑配置</button>
+          <button class="btn" data-modal-open="m-publish">发布</button>
+          <button class="btn btn-primary" data-tab="test">在线测试</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip kpi-strip-5">
+        <div class="kpi-cell">
+          <div class="kpi-label">当前版本</div>
+          <div class="kpi-value kpi-value-mono">v2.1</div>
+          <div class="kpi-delta"><span class="flat">已发布 · 线上生效</span></div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">7 日调用量</div>
+          <div class="kpi-value">48,231</div>
+          <div class="kpi-delta"><span class="up">↑ 6.2%</span><span>较上周</span></div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">成功率（7 日）</div>
+          <div class="kpi-value">99.1<small>%</small></div>
+          <div class="kpi-delta"><span class="up">↑ 0.4%</span><span>较上周</span></div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">平均响应</div>
+          <div class="kpi-value">3.2<small>s</small></div>
+          <div class="kpi-delta"><span class="flat">P95 8.9s</span></div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">7 日费用</div>
+          <div class="kpi-value">¥ 2,184</div>
+          <div class="kpi-delta"><span class="flat">输入 : 输出 ≈ 7 : 3</span></div>
+        </div>
+      </div>
+
+      <div class="tabs mt-18" id="tabs">
+        <button class="tab cur" data-tabbtn="overview">配置概览</button>
+        <button class="tab" data-tabbtn="versions">版本历史 <span class="cnt">4</span></button>
+        <button class="tab" data-tabbtn="monitor">监控</button>
+        <button class="tab" data-tabbtn="test">在线测试</button>
+      </div>
+
+      <!-- 配置概览 -->
+      <div class="tab-panel show" data-panel="overview">
+        <div class="grid g-2-1">
+          <div>
+            <div class="card card-pad">
+              <div class="card-head mb-10"><span class="card-title">基本信息</span></div>
+              <div class="form-grid row-gap-12">
+                <div><div class="muted small">名称</div><div class="cell-main">产品咨询助手</div></div>
+                <div><div class="muted small">类型</div><div class="cell-main"><span class="tag blue">对话型</span></div></div>
+                <div><div class="muted small">模型</div><div class="cell-main mono">gpt-5.2 <span class="muted small">（OpenAI 官方）</span></div></div>
+                <div><div class="muted small">温度</div><div class="cell-main">0.7</div></div>
+              </div>
+              <div class="field field-flush-top">
+                <label>系统提示词</label>
+                <textarea rows="3" class="mono fs-12" readonly>你是辰光科技的客服助手，请基于知识库回答用户问题，回答控制在 300 字以内。</textarea>
+              </div>
+            </div>
+            <div class="card card-pad">
+              <div class="card-head mb-10"><span class="card-title">知识库检索 <span class="hint">RAG</span></span></div>
+              <table class="data fs-12-5">
+                <thead><tr><th>知识库</th><th class="num">文档</th><th class="num">分段</th><th class="num">Top-K</th><th class="num">相似度阈值</th></tr></thead>
+                <tbody>
+                  <tr><td class="cell-main">产品文档库</td><td class="num">128</td><td class="num">1,432</td><td class="num">5</td><td class="num">0.62</td></tr>
+                  <tr><td class="cell-main">客服话术库</td><td class="num">42</td><td class="num">388</td><td class="num">3</td><td class="num">0.58</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="card card-pad">
+              <div class="card-head mb-10"><span class="card-title">挂载工具</span><span class="muted small">2 / 6</span></div>
+              <div class="event-row">
+                <span class="event-ico blue" data-ico="api"></span>
+                <div class="grow"><div class="event-title">查询订单 <span class="tag">http_api</span></div><div class="event-sub">GET /open/order/{id} · 7 日调用 8,204</div></div>
+                <button class="btn btn-sm" data-toast="工具调用测试成功（演示数据）">测试</button>
+              </div>
+              <div class="event-row">
+                <span class="event-ico green" data-ico="bolt"></span>
+                <div class="grow"><div class="event-title">创建工单 <span class="tag">builtin</span></div><div class="event-sub">tickets.create · 7 日调用 1,932</div></div>
+                <button class="btn btn-sm" data-toast="工具调用测试成功（演示数据）">测试</button>
+              </div>
+              <a class="card-link" href="tools.html">管理工具 →</a>
+            </div>
+            <div class="card card-pad">
+              <div class="card-head mb-10"><span class="card-title">快捷入口</span></div>
+              <div class="row wrap gap-8">
+                <a class="link-chip" href="models.html">模型管理</a>
+                <a class="link-chip" href="prompts.html">Prompt 管理</a>
+                <a class="link-chip" href="knowledge.html">知识库</a>
+                <a class="link-chip" href="conversations.html">对话日志</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 版本历史 -->
+      <div class="tab-panel" data-panel="versions">
+        <div class="card card-pad">
+          <div class="card-head mb-6">
+            <span class="card-title">版本时间线 <span class="hint">发布即快照，可一键回滚</span></span>
+            <button class="btn btn-sm" data-toast="已切换至 v2.0（演示数据）">回滚至当前</button>
+          </div>
+          <div class="timeline-wrap">
+            <div class="trace-step ok trace-step-loose">
+              <span class="trace-dot"></span>
+              <div class="t">v2.1 <span class="pill ok plain fw-4">当前线上</span></div>
+              <div class="m">admin · 2026-12-14 16:20 · 发布</div>
+              <div class="code code-note">接入工单创建工具；订单查询话术改为先确认订单号；温度 0.7 → 0.6</div>
+            </div>
+            <div class="trace-step">
+              <span class="trace-dot"></span>
+              <div class="t">v2.0 <button class="link-act ml-auto" data-toast="已回滚至 v2.0（演示数据）">回滚</button></div>
+              <div class="m">operator.zhaomin · 2026-11-02 10:11 · 发布</div>
+              <div class="code code-note">新增「客服话术库」检索源，Top-K 3 → 5，阈值 0.58</div>
+            </div>
+            <div class="trace-step">
+              <span class="trace-dot"></span>
+              <div class="t">v1.3 <button class="link-act ml-auto" data-toast="已回滚至 v1.3（演示数据）">回滚</button></div>
+              <div class="m">admin · 2026-09-18 09:02 · 发布</div>
+              <div class="code code-note">修复长尾问题：退款政策引用失效；欢迎语更新</div>
+            </div>
+            <div class="trace-step">
+              <span class="trace-dot"></span>
+              <div class="t">v1.0 <span class="muted small">首个正式版本</span></div>
+              <div class="m">admin · 2026-08-30 14:45 · 发布</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 监控 -->
+      <div class="tab-panel" data-panel="monitor">
+        <div class="grid g-2">
+          <div class="card card-pad">
+            <div class="card-head mb-8"><span class="card-title">调用量 <span class="hint">近 7 日</span></span></div>
+            <div class="chart-box"><canvas id="chart-calls" class="chart-h-210"></canvas></div>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head mb-8"><span class="card-title">平均响应耗时 <span class="hint">单位 ms · 7 日</span></span></div>
+            <div class="chart-box"><canvas id="chart-latency" class="chart-h-210"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 在线测试 -->
+      <div class="tab-panel" data-panel="test">
+        <div class="card card-pad test-panel">
+          <div class="card-head mb-8">
+            <span class="card-title">在线测试 <span class="hint">调用当前线上版本 v2.1 · 结果不产生计费</span></span>
+          </div>
+          <div class="chat-scroll" id="chat">
+            <div class="msg user"><div class="ta-r"><div class="who">测试用户 · 14:02</div><div class="bubble">我的订单 CH-20261212-009 什么时候发货？</div></div></div>
+            <div class="msg bot"><div><div class="who">产品咨询助手 · v2.1</div><div class="bubble">您好，订单 <b>CH-20261212-009</b> 已于 12-14 18:30 出库，承运方为顺丰速运，预计 12-18 上午送达。您可随时在「我的订单」中查看实时轨迹。<i class="muted">（引用：工单 #4182 · 工具「查询订单」）</i></div></div></div>
+          </div>
+          <div class="row mt-12 gap-8">
+            <input type="text" id="test-input" class="input grow-1" placeholder="输入测试问题，回车发送（演示）">
+            <button class="btn btn-primary" id="test-send">发送</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- 编辑配置 -->
+<div class="modal-mask" id="m-edit">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">编辑配置（生成新草稿）</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="配置已保存为草稿 v2.2（演示数据）">
+      <div class="modal-body">
+        <div class="field">
+          <label>模型</label>
+          <select><option selected>gpt-5.2（OpenAI 官方）</option><option>claude-opus-5.5（Anthropic）</option></select>
+        </div>
+        <div class="field">
+          <label>温度</label>
+          <input type="number" value="0.6" min="0" max="2" step="0.1">
+        </div>
+        <div class="field mb-0">
+          <label>变更说明（将记入版本时间线）</label>
+          <input type="text" value="调整订单查询话术" >
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存草稿</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 发布 -->
+<div class="modal-mask" id="m-publish">
+  <div class="modal sm">
+    <div class="modal-head">
+      <span class="modal-title">发布版本</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="已发布 v2.2（演示数据）">
+      <div class="modal-body">
+        <p class="muted small mb-10">将把草稿 <b class="mono">v2.2</b> 固化为线上版本，可一键回滚。</p>
+        <div class="field"><label>版本说明</label><input type="text" value="调整订单查询话术"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">发布</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/agent-detail.js"></script>
+</body>
+</html>

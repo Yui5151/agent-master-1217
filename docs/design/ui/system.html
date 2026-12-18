@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">系统管理 <span class="sub">用户 · 角色 · 权限（RBAC）</span></div>
+          <div class="muted small mt-3">权限码 user:* / role:* / permission:* · 超级管理员可绕过门禁（PRD V2 D3）</div>
+        </div>
+        <div class="page-actions">
+          <a class="btn" href="user-edit.html">编辑用户示例</a>
+          <button class="btn btn-primary" data-modal-open="m-user">新建用户</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab cur" data-tabbtn="users">用户 <span class="cnt">6</span></button>
+        <button class="tab" data-tabbtn="roles">角色 <span class="cnt">3</span></button>
+        <button class="tab" data-tabbtn="permissions">权限 <span class="cnt">24</span></button>
+      </div>
+
+      <!-- 用户 -->
+      <div class="tab-panel show" data-panel="users">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search"><span data-ico="search"></span><input type="text" id="kw-user" placeholder="搜索用户名 / 邮箱"></div>
+            <span class="spacer"></span>
+            <span class="muted small">分配角色需 role:assign · 行点击进入 <a href="user-edit.html">用户编辑</a></span>
+          </div>
+          <div class="table-body">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>用户名</th><th>邮箱</th><th>角色</th><th>启用状态</th><th>创建时间</th><th class="right col-act">操作</th>
+                </tr>
+              </thead>
+              <tbody id="user-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span>共 6 条</span><div class="pages"><button class="pg cur">1</button></div></div>
+        </div>
+      </div>
+
+      <!-- 角色 -->
+      <div class="tab-panel" data-panel="roles">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search"><span data-ico="search"></span><input type="text" placeholder="搜索角色"></div>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" data-modal-open="m-role">新建角色</button>
+          </div>
+          <div class="table-body">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>角色</th><th>说明</th><th class="num">成员</th><th>权限数</th><th>类型</th><th class="right col-act-xl">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="cell-main">admin</div><div class="cell-sub mono">code: admin</div></td>
+                  <td class="cell-desc">系统管理员，拥有全部权限</td>
+                  <td class="num">1</td><td class="num">24</td>
+                  <td><span class="pill info">内置</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-modal-open="m-matrix">授权矩阵</button><button class="link-act danger" data-toast="内置角色不可删除" data-toast-type="warn">删除</button></span></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main">operator</div><div class="cell-sub mono">code: operator</div></td>
+                  <td class="cell-desc">运营人员：可管理 Agent / 知识库 / 工具，只读模型与 Prompt</td>
+                  <td class="num">2</td><td class="num">8</td>
+                  <td><span class="pill info">内置</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-modal-open="m-matrix">授权矩阵</button><button class="link-act" data-toast="角色已更新（演示数据）">编辑</button><button class="link-act danger" data-toast="内置角色不可删除" data-toast-type="warn">删除</button></span></td>
+                </tr>
+                <tr>
+                  <td><div class="cell-main">viewer</div><div class="cell-sub mono">code: viewer</div></td>
+                  <td class="cell-desc">只读观察者：全模块只读</td>
+                  <td class="num">3</td><td class="num">9</td>
+                  <td><span class="pill info">内置</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-modal-open="m-matrix">授权矩阵</button><button class="link-act" data-toast="角色已更新（演示数据）">编辑</button><button class="link-act danger" data-toast="内置角色不可删除" data-toast-type="warn">删除</button></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 权限 -->
+      <div class="tab-panel" data-panel="permissions">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search"><span data-ico="search"></span><input type="text" id="kw-perm" placeholder="搜索权限码 / 名称"></div>
+            <span class="spacer"></span>
+            <span class="muted small">通配规则：精确码 → 模块通配 X:* → 全量 *:*（D2）</span>
+          </div>
+          <div class="table-body">
+            <table class="data">
+              <thead>
+                <tr><th>权限码</th><th>名称</th><th>说明</th><th class="num">授予角色数</th><th class="right col-act-sm">操作</th></tr>
+              </thead>
+              <tbody id="perm-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- 新建用户 -->
+<div class="modal-mask" id="m-user">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">新建用户</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="用户已创建，等待分配角色（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>用户名 <span class="req">*</span></label><input type="text" value="zhang.wei" required></div>
+          <div class="field"><label>邮箱 <span class="req">*</span></label><input type="email" value="zhang.wei@chenguang.com" required></div>
+          <div class="field"><label>初始密码 <span class="req">*</span></label><input type="password" value="Cg@2026!" required></div>
+          <div class="field"><label>角色</label>
+            <select><option value="">暂不分配</option><option>operator</option><option>viewer</option><option>admin</option></select>
+          </div>
+        </div>
+        <label class="check-line"><input type="checkbox" checked> 首次登录强制修改密码</label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新建角色 -->
+<div class="modal-mask" id="m-role">
+  <div class="modal sm">
+    <div class="modal-head">
+      <span class="modal-title">新建角色</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="角色已创建，请为其分配权限（演示数据）">
+      <div class="modal-body">
+        <div class="field"><label>编码 <span class="req">*</span></label><input type="text" class="mono" value="auditor" required><div class="hint">小写字母，创建后不可修改</div></div>
+        <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="审计员" required></div>
+        <div class="field mb-0"><label>说明</label><input type="text" value="日志与用量审阅，无业务写操作"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 角色授权矩阵（演示） -->
+<div class="modal-mask" id="m-matrix">
+  <div class="modal lg">
+    <div class="modal-head">
+      <span class="modal-title">角色授权矩阵 <span class="hint">operator 为例 · 勾选即写入 role_permissions</span></span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid g-2 gap-14">
+        <div>
+          <div class="muted small group-label">agent / model / provider</div>
+          <label class="check-line mb-6"><input type="checkbox" checked> agent:list</label>
+          <label class="check-line mb-6"><input type="checkbox" checked> agent:manage</label>
+          <label class="check-line mb-6"><input type="checkbox" checked> model:list</label>
+          <label class="check-line"><input type="checkbox" checked> provider:list</label>
+        </div>
+        <div>
+          <div class="muted small group-label">prompt / knowledge / tool</div>
+          <label class="check-line mb-6"><input type="checkbox" checked> prompt:list</label>
+          <label class="check-line mb-6"><input type="checkbox" checked> knowledge:list</label>
+          <label class="check-line mb-6"><input type="checkbox" checked> knowledge:manage</label>
+          <label class="check-line mb-6"><input type="checkbox" checked> tool:list</label>
+          <label class="check-line"><input type="checkbox" checked> tool:manage</label>
+        </div>
+      </div>
+      <p class="muted small mt-12">user:* 与 role:* / permission:* 属系统档，仅管理型角色可申请；勾选 <span class="mono">*:*</span> 时忽略其余项（D2）。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-modal-close>取消</button>
+      <button class="btn btn-primary" data-toast="已保存 8 项权限至 operator 角色（演示数据）">保存授权</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/system.js"></script>
+</body>
+</html>

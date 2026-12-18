@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="login-page">
+
+  <!-- 左：品牌叙事（「辰光」= 破晓，地平线上第一缕光） -->
+  <section class="login-hero">
+    <div class="brand brand-plain">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-name brand-name-lg">辰光 Agent 平台</div>
+        <div class="brand-sub">ENTERPRISE AGENT PLATFORM</div>
+      </div>
+    </div>
+    <h1>像管理基础设施一样，<br><span class="thin">管理你的智能体。</span></h1>
+    <p class="sub">企业级 AI Agent 管理平台：Agent 全生命周期、知识库 RAG、Prompt 工程、模型与工具编排，<br>配套完整的 RBAC 访问控制与对话链路追踪。</p>
+    <div class="hero-points">
+      <div class="hero-point">
+        <span class="ico" data-ico="rocket" data-ico-size="17"></span>
+        <div><div class="t">全生命周期管理</div><div class="d">创建、启停、发布、版本回滚，Agent 每一步都可审计、可回退。</div></div>
+      </div>
+      <div class="hero-point">
+        <span class="ico" data-ico="database" data-ico-size="17"></span>
+        <div><div class="t">RAG 与工具编排</div><div class="d">文档入库、向量化检索、工具调用链路透明，答案从哪里来一目了然。</div></div>
+      </div>
+      <div class="hero-point">
+        <span class="ico" data-ico="shield" data-ico-size="17"></span>
+        <div><div class="t">RBAC 权限门禁</div><div class="d">用户—角色—权限三层模型，路由级声明式鉴权，越权即 403。</div></div>
+      </div>
+    </div>
+    <div class="foot">v3.1.0 · © 2026 辰光科技 · 本地开发实例</div>
+  </section>
+
+  <!-- 右：登录表单 -->
+  <section class="login-pane">
+    <div class="t">登录控制台</div>
+    <p class="d">使用企业账号登录，验证码 5 分钟内有效，登录态有效期 30 分钟。</p>
+
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="username">用户名 <span class="req">*</span></label>
+        <input type="text" id="username" placeholder="请输入用户名" value="admin" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">密码 <span class="req">*</span></label>
+        <input type="password" id="password" placeholder="请输入密码" value="123456" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label for="captcha">验证码 <span class="req">*</span></label>
+        <div class="captcha-row">
+          <div class="input-wrap">
+            <input type="text" id="captcha" maxlength="4" placeholder="4 位字符" autocomplete="off">
+          </div>
+          <div class="captcha-img" id="captcha-img" title="点击刷新">
+            <span class="code" id="captcha-code">7K3M</span>
+            <span class="noise" aria-hidden="true">
+              <i class="noise-a"></i>
+              <i class="noise-b"></i>
+              <i class="noise-c"></i>
+            </span>
+          </div>
+        </div>
+        <div class="hint">点击右侧图片可刷新验证码（GET /api/v1/captcha）</div>
+      </div>
+      <div class="login-foot">
+        <label class="remember"><input type="checkbox" checked> 30 分钟内记住我</label>
+        <a href="#" class="link-muted" data-toast="请联系企业管理员重置密码">忘记密码？</a>
+      </div>
+      <button type="submit" class="btn btn-primary login-submit" id="login-submit">登 录</button>
+    </form>
+
+    <button class="btn login-alt" data-toast="SSO 未配置，当前演示环境不支持">使用企业 SSO 登录</button>
+
+    <div class="login-demo">
+      演示账号：<b>admin / 123456</b>（超级管理员）&nbsp;·&nbsp; operator / viewer 为内置角色演示账号
+    </div>
+  </section>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/login.js"></script>
+</body>
+</html>

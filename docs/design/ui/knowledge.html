@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识库 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">知识库 <span class="sub">文档入库 · 向量化 · 检索</span></div>
+          <div class="muted small mt-3">权限码 knowledge:list / knowledge:manage · 文档处理后 30 分钟内可检索</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="已向 MinIO 备份 3 个知识库（演示数据）">备份</button>
+          <button class="btn btn-primary" data-modal-open="m-new">新建知识库</button>
+        </div>
+      </div>
+
+      <div class="chip-strip">
+        <div class="chip-cell"><div class="l">知识库</div><div class="v">4</div></div>
+        <div class="chip-cell"><div class="l">文档总数</div><div class="v">342<em>files</em></div></div>
+        <div class="chip-cell"><div class="l">分段总数</div><div class="v">2,571</div></div>
+        <div class="chip-cell"><div class="l">处理中 / 失败</div><div class="v">3<em>in-progress</em> / 2<em class="warn-text">failed</em></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search"><span data-ico="search"></span><input type="text" id="kw" placeholder="搜索知识库"></div>
+          <span class="spacer"></span>
+          <span class="muted small">点击行进入知识库详情（文档 / 分段 / 配置 / 检索测试）</span>
+        </div>
+        <div class="table-body">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>嵌入模型</th>
+                <th class="num">文档</th>
+                <th class="num">分段</th>
+                <th class="num">存储</th>
+                <th>状态</th>
+                <th class="right col-act">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-nav="#detail-panel">
+                <td><div class="cell-main">产品文档库</div><div class="cell-sub">产品手册、FAQ、退换货政策</div></td>
+                <td class="mono small muted">text-embedding-v4</td>
+                <td class="num">128</td><td class="num">1,432</td><td class="num">86 MB</td>
+                <td><span class="pill ok">就绪</span></td>
+                <td class="right"><span class="row-actions">
+                  <button class="link-act" data-toast="检索测试：命中 5 条 · Top1 相似度 0.87（演示数据）">检索测试</button>
+                  <button class="link-act" data-toast="配置已保存（演示数据）">配置</button>
+                  <button class="link-act danger" data-toast="知识库已删除（演示数据）">删除</button>
+                </span></td>
+              </tr>
+              <tr data-nav="#detail-panel">
+                <td><div class="cell-main">客服话术库</div><div class="cell-sub">场景化话术与应答规范</div></td>
+                <td class="mono small muted">text-embedding-v4</td>
+                <td class="num">42</td><td class="num">388</td><td class="num">21 MB</td>
+                <td><span class="pill ok">就绪</span></td>
+                <td class="right"><span class="row-actions">
+                  <button class="link-act" data-toast="检索测试：命中 3 条 · Top1 相似度 0.82（演示数据）">检索测试</button>
+                  <button class="link-act" data-toast="配置已保存（演示数据）">配置</button>
+                  <button class="link-act danger" data-toast="知识库已删除（演示数据）">删除</button>
+                </span></td>
+              </tr>
+              <tr data-nav="#detail-panel">
+                <td><div class="cell-main">合同条款库</div><div class="cell-sub">历史合同与条款风险标注</div></td>
+                <td class="mono small muted">text-embedding-v4</td>
+                <td class="num">66</td><td class="num">751</td><td class="num">48 MB</td>
+                <td><span class="pill ok">就绪</span></td>
+                <td class="right"><span class="row-actions">
+                  <button class="link-act" data-toast="检索测试：命中 5 条 · Top1 相似度 0.91（演示数据）">检索测试</button>
+                  <button class="link-act" data-toast="配置已保存（演示数据）">配置</button>
+                  <button class="link-act danger" data-toast="知识库已删除（演示数据）">删除</button>
+                </span></td>
+              </tr>
+              <tr data-nav="#detail-panel">
+                <td><div class="cell-main">研发规范库</div><div class="cell-sub">编码规范、评审清单、架构决策记录</div></td>
+                <td class="mono small muted">bge-m3（本地）</td>
+                <td class="num">106</td><td class="num">0</td><td class="num">—</td>
+                <td><span class="pill warn">索引中 · 102 / 106</span></td>
+                <td class="right"><span class="row-actions">
+                  <button class="link-act" data-toast="已开始重新索引（演示数据）">重新索引</button>
+                  <button class="link-act danger" data-toast="知识库已删除（演示数据）">删除</button>
+                </span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 知识库详情（锚点 #docs） -->
+      <div class="grid g-2-1 mt-18" id="detail-panel">
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">产品文档库 · 文档列表 <span class="hint">共 128 个文档</span></span>
+            <button class="btn btn-sm" data-toast="文档已加入处理队列（演示数据）">上传文档</button>
+          </div>
+          <table class="data fs-12-5">
+            <thead><tr><th>文件名</th><th class="num">分段</th><th class="num">字数</th><th>状态</th><th class="right col-act-narrow">操作</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-main">退换货政策 v4.pdf</td><td class="num">42</td><td class="num">8,204</td><td><span class="pill ok">已完成</span></td>
+                <td class="right"><span class="row-actions"><button class="link-act" data-toast="已显示 42 个分段（演示数据）">分段</button><button class="link-act danger" data-toast="文档已删除（演示数据）">删除</button></span></td></tr>
+              <tr><td class="cell-main">安装部署手册.docx</td><td class="num">96</td><td class="num">21,330</td><td><span class="pill ok">已完成</span></td>
+                <td class="right"><span class="row-actions"><button class="link-act" data-toast="已显示 96 个分段（演示数据）">分段</button><button class="link-act danger" data-toast="文档已删除（演示数据）">删除</button></span></td></tr>
+              <tr><td class="cell-main">sales-guide-v3.pdf</td><td class="num">0</td><td class="num">—</td><td><span class="pill warn">失败 · 文件损坏</span></td>
+                <td class="right"><span class="row-actions"><button class="link-act" data-toast="已加入重试队列（演示数据）">重试</button></span></td></tr>
+              <tr><td class="cell-main">API 参考手册.md</td><td class="num">0</td><td class="num">—</td><td><span class="pill info">处理中 · 42%</span></td>
+                <td class="right"><span class="row-actions"><button class="link-act" data-toast="已取消处理（演示数据）">取消</button></span></td></tr>
+              <tr><td class="cell-main">竞品对比表.csv</td><td class="num">18</td><td class="num">1,240</td><td><span class="pill ok">已完成</span></td>
+                <td class="right"><span class="row-actions"><button class="link-act" data-toast="已显示 18 个分段（演示数据）">分段</button><button class="link-act danger" data-toast="文档已删除（演示数据）">删除</button></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="card card-pad">
+            <div class="card-head mb-8"><span class="card-title">分段策略</span></div>
+            <div class="muted small lh-2">
+              切分方式：<b class="ink">语义分段</b><br>
+              目标长度：<b class="ink">512 Token</b>（±15%）<br>
+              重叠：<b class="ink">64 Token</b><br>
+              检索策略：混合（向量 0.7 + 关键词 0.3）<br>
+              Top-K：5 · 相似度阈值：0.62
+            </div>
+            <button class="btn btn-sm mt-10" data-toast="分段策略已更新，将应用于新增文档（演示数据）">调整策略</button>
+          </div>
+          <div class="card card-pad">
+            <div class="card-head mb-8"><span class="card-title">检索测试</span><span class="muted small">POST /{kb}/retrieval-test</span></div>
+            <div class="field">
+              <label>查询语句</label>
+              <input type="text" value="发货后多久可以退货？" class="input">
+            </div>
+            <button class="btn btn-primary btn-block" data-toast="命中 5 条 · Top1 相似度 0.87 · 来自《退换货政策 v4.pdf》第 3 段（演示数据）">执行检索</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- 新建知识库 -->
+<div class="modal-mask" id="m-new">
+  <div class="modal lg">
+    <div class="modal-head">
+      <span class="modal-title">新建知识库</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="知识库已创建，开始初始化向量索引（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="培训资料库" required></div>
+          <div class="field"><label>嵌入模型 <span class="req">*</span></label>
+            <select><option>text-embedding-v4（OpenAI 官方）</option><option>bge-m3（本地私有化）</option></select>
+          </div>
+          <div class="field full"><label>描述</label><input type="text" value="内部培训课件与考核题库"></div>
+          <div class="field">
+            <label>切分方式</label>
+            <div class="seg" data-seg><button type="button" class="cur">语义分段</button><button type="button">固定长度</button><button type="button">按段落</button></div>
+          </div>
+          <div class="field">
+            <label>检索策略</label>
+            <div class="seg" data-seg><button type="button" class="cur">混合</button><button type="button">纯向量</button><button type="button">纯关键词</button></div>
+          </div>
+          <div class="field"><label>目标分段长度（Token）</label><input type="number" value="512"></div>
+          <div class="field"><label>Top-K</label><input type="number" value="5"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/knowledge.js"></script>
+</body>
+</html>

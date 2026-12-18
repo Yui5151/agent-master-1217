@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原型索引 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="main index-main">
+
+  <div class="proto-hero">
+    <div class="row gap-12">
+      <span class="brand-mark brand-mark-md" aria-hidden="true"></span>
+      <div>
+        <h1>辰光 Agent 平台 · UI 原型</h1>
+        <p class="muted small">企业级智能 Agent 管理平台 — 商用科技主题（淡蓝体系）· 依据 PRD V2、模块设计计划书与种子数据绘制</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span><b class="mono">13</b>&nbsp;个页面</span>
+      <span><b class="mono">HTML + CSS + JS</b>&nbsp;· 零依赖静态文件</span>
+      <span><b class="mono">1920 × 1280</b>&nbsp;· 每页附带高清 PNG</span>
+      <span>侧栏徽章标注各菜单所需<b class="mono"> 权限码</b>（RBAC）</span>
+    </div>
+  </div>
+
+  <div class="grid g-2-1 mt-14">
+    <div class="card card-pad-sm">
+      <div class="card-head mb-10">
+        <span class="card-title">设计色板</span>
+        <span class="muted small">淡蓝科技体系 · 不使用红 / 粉 · 警示统一琥珀</span>
+      </div>
+      <div class="swatches">
+        <div class="swatch"><div class="c legend-primary"></div><div class="n">主色<b>#2F6BDB</b></div></div>
+        <div class="swatch"><div class="c sw-peri"></div><div class="n">辅色<b>#6F9CF0</b></div></div>
+        <div class="swatch"><div class="c legend-cyan"></div><div class="n">点缀<b>#45B6D6</b></div></div>
+        <div class="swatch"><div class="c sw-nav"></div><div class="n">深海军<b>#0C1B3D</b></div></div>
+        <div class="swatch"><div class="c sw-bg"></div><div class="n">页面底<b>#F2F5FA</b></div></div>
+        <div class="swatch"><div class="c sw-ok"></div><div class="n">成功<b>#1F9D6B</b></div></div>
+        <div class="swatch"><div class="c legend-warn"></div><div class="n">警示<b>#B9790F</b></div></div>
+        <div class="swatch"><div class="c sw-dawn"></div><div class="n">破晓渐变<b>签名</b></div></div>
+      </div>
+    </div>
+    <div class="card card-pad-sm">
+      <div class="card-head mb-8"><span class="card-title">使用说明</span></div>
+      <ul class="note-list">
+        <li>直接双击任一 HTML 即可在浏览器打开，页间跳转与菜单互链均已接好；</li>
+        <li>侧栏 / 顶栏 / 图标 / 模态 / toast / 图表由 <b class="mono">assets/js/common.js</b> 统一渲染，样式集中于 <b class="mono">assets/css/style.css</b>；</li>
+        <li>所有数据为模拟演示数据（与 <b class="mono">init_data.py</b> 种子一致：admin / 123456）；</li>
+        <li><code class="mono small">assets/images/</code> 下为各页 1920×1280 高清截图，与本目录 HTML 一一对应。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card card-pad-sm mt-14">
+    <div class="card-head mb-6">
+      <span class="card-title">页面清单</span>
+      <span class="muted small">按平台模块组织 · 点击卡片进入可交互原型</span>
+    </div>
+  </div>
+
+  <div class="proto-cards mt-14">
+    <a class="proto-card" href="login.html">
+      <img class="shot" src="assets/images/login.png" alt="登录页截图">
+      <div class="body">
+        <div class="n"><span class="num">01</span>登录</div>
+        <div class="d">验证码登录 · 左侧「辰光」品牌叙事 · 演示账号 admin / 123456</div>
+        <div class="tags"><span class="tag blue">认证</span><span class="tag">公开接口</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="dashboard.html">
+      <img class="shot" src="assets/images/dashboard.png" alt="工作台截图">
+      <div class="body">
+        <div class="n"><span class="num">02</span>工作台</div>
+        <div class="d">核心指标 · 7 日调用趋势 · Agent 排行 · 待办事项与系统事件</div>
+        <div class="tags"><span class="tag blue">总览</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="agents.html">
+      <img class="shot" src="assets/images/agents.png" alt="Agent 管理截图">
+      <div class="body">
+        <div class="n"><span class="num">03</span>Agent 管理</div>
+        <div class="d">Agent 列表 · 启停 / 发布 / 测试 · 权限码 agent:list / agent:manage</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">agent:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="agent-detail.html">
+      <img class="shot" src="assets/images/agent-detail.png" alt="Agent 详情截图">
+      <div class="body">
+        <div class="n"><span class="num">04</span>Agent 详情 · 版本 · 监控</div>
+        <div class="d">配置概览 · 版本时间线与回滚 · 监控指标 · 在线测试对话</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">agent:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="models.html">
+      <img class="shot" src="assets/images/models.png" alt="模型管理截图">
+      <div class="body">
+        <div class="n"><span class="num">05</span>模型管理</div>
+        <div class="d">模型列表 · 价格与上下文 · 供应商管理页签 · 连接测试</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">model:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="prompts.html">
+      <img class="shot" src="assets/images/prompts.png" alt="Prompt 管理截图">
+      <div class="body">
+        <div class="n"><span class="num">06</span>Prompt 管理</div>
+        <div class="d">模板列表 · 变量声明 · 版本发布与回滚 · 在线预览渲染</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">prompt:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="knowledge.html">
+      <img class="shot" src="assets/images/knowledge.png" alt="知识库截图">
+      <div class="body">
+        <div class="n"><span class="num">07</span>知识库</div>
+        <div class="d">知识库列表 · 文档处理状态 · 分段策略 · 检索测试</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">knowledge:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="tools.html">
+      <img class="shot" src="assets/images/tools.png" alt="工具管理截图">
+      <div class="body">
+        <div class="n"><span class="num">08</span>工具管理</div>
+        <div class="d">内置 / HTTP API / 自定义函数 · 启停 · 测试调用 · 成功率</div>
+        <div class="tags"><span class="tag blue">资源</span><span class="tag">tool:manage</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="conversations.html">
+      <img class="shot" src="assets/images/conversations.png" alt="对话日志截图">
+      <div class="body">
+        <div class="n"><span class="num">09</span>对话日志</div>
+        <div class="d">会话列表 · 回放对话 · 调用链路（检索 / 工具 / 模型）· 导出</div>
+        <div class="tags"><span class="tag blue">分析</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="analytics.html">
+      <img class="shot" src="assets/images/analytics.png" alt="数据统计截图">
+      <div class="body">
+        <div class="n"><span class="num">10</span>数据统计</div>
+        <div class="d">用量趋势 · 费用分析 · 模型占比 · 效果评估指标</div>
+        <div class="tags"><span class="tag blue">分析</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="system.html">
+      <img class="shot" src="assets/images/system.png" alt="系统管理截图">
+      <div class="body">
+        <div class="n"><span class="num">11</span>系统管理</div>
+        <div class="d">用户 / 角色 / 权限三页签 · RBAC 授权矩阵 · 分配角色与权限<br><a href="assets/images/system-roles.png">角色页签截图</a> · <a href="assets/images/system-permissions.png">权限页签截图</a></div>
+        <div class="tags"><span class="tag blue">系统</span><span class="tag">user:*</span><span class="tag">role:*</span></div>
+      </div>
+    </a>
+    <a class="proto-card" href="user-edit.html">
+      <img class="shot" src="assets/images/user-edit.png" alt="用户编辑截图">
+      <div class="body">
+        <div class="n"><span class="num">12</span>用户编辑 · 分配角色</div>
+        <div class="d">PUT /users/{id} 表单（PRD 2.4）· 密码重置 · 角色分配 · 启用状态</div>
+        <div class="tags"><span class="tag blue">系统</span><span class="tag">user:update</span></div>
+      </div>
+    </a>
+  </div>
+
+  <p class="muted small index-foot">
+    辰光 Agent 平台 UI 原型 · 生成于 2026-12 · 与 <a href="ChenguangAgentDesign.md" class="mono">ChenguangAgentDesign.md</a> 设计文档配套
+  </p>
+</div>
+</body>
+</html>

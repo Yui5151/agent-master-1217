@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>对话日志 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">对话日志 <span class="sub">会话回放 · 调用链路</span></div>
+          <div class="muted small mt-3">按会话聚合展示检索 / 工具 / 模型三段链路 · 演示数据保留最近 30 天</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="已导出 CSV（演示数据）"><span data-ico="download"></span>导出 CSV</button>
+          <button class="btn" data-toast="已导出为 JSONL 归档（演示数据）">导出 JSONL</button>
+        </div>
+      </div>
+
+      <div class="grid g-1-2">
+        <!-- 左：会话列表 -->
+        <div class="card conv-pane">
+          <div class="table-toolbar conv-search">
+            <div class="search"><span data-ico="search"></span><input type="text" id="kw" placeholder="搜索会话 / 用户 / Agent"></div>
+          </div>
+          <select class="select conv-filter" id="f-agent">
+            <option value="">全部 Agent</option><option>产品咨询助手</option><option>合同审查 Agent</option><option>客服工单摘要</option><option>数据周报生成器</option>
+          </select>
+          <div id="conv-list" class="conv-list"></div>
+        </div>
+
+        <!-- 右：回放 + 链路 -->
+        <div>
+          <div class="grid conv-detail-grid">
+            <div class="card card-pad">
+              <div class="card-head mb-10">
+                <span class="card-title" id="replay-title">会话回放 <span class="hint">conv-20261218-0091</span></span>
+                <span class="pill ok">完成</span>
+              </div>
+              <div class="chat-scroll" id="replay-chat">
+                <div class="msg user"><div class="ta-r"><div class="who">customer.wang · 14:02:11</div><div class="bubble">我的订单 CH-20261212-009 什么时候发货？</div></div></div>
+                <div class="msg bot"><div><div class="who">产品咨询助手 · v2.1 · 14:02:13</div><div class="bubble">您好，订单 <b>CH-20261212-009</b> 已于 12-14 18:30 出库，承运方为顺丰速运，预计 12-18 上午送达。<i class="muted">（引用：工具「查询订单」· 工单 #4182）</i></div></div></div>
+                <div class="msg user"><div class="ta-r"><div class="who">customer.wang · 14:03:02</div><div class="bubble">那如果地址写错了能改吗？</div></div></div>
+                <div class="msg bot"><div><div class="who">产品咨询助手 · v2.1 · 14:03:04</div><div class="bubble">已为您创建工单 #4198 转售后组处理，预计 2 小时内响应。<i class="muted">（工具「创建工单」· 知识库命中《退换货政策》第 4 条）</i></div></div></div>
+              </div>
+              <div class="muted small mt-10">总耗时 1.9 s · 输入 1,204 / 输出 386 Token · 计费 ¥ 0.046</div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-head mb-10"><span class="card-title">调用链路 <span class="hint">单次请求三段式</span></span></div>
+              <div class="trace-step ok">
+                <span class="trace-dot"></span>
+                <div class="t">知识检索 <span class="pill ok plain fw-4">320 ms</span></div>
+                <div class="m">混合检索 · Top-5 · 命中 5 条 · 最高相似度 0.87</div>
+                <div class="code">POST /knowledge/1/retrieval-test
+{"query": "订单发货 地址修改", "top_k": 5}
+→ 命中：退换货政策 v4.pdf §4 / FAQ §12 …</div>
+              </div>
+              <div class="trace-step ok">
+                <span class="trace-dot"></span>
+                <div class="t">工具调用 <span class="pill ok plain fw-4">214 ms</span></div>
+                <div class="m">query_order(order_id="CH-20261212-009") · 200 OK</div>
+                <div class="code">GET /open/order/CH-20261212-009
+{"status": "shipped", "carrier": "顺丰", "eta": "2026-12-18"}</div>
+              </div>
+              <div class="trace-step ok">
+                <span class="trace-dot"></span>
+                <div class="t">模型推理 <span class="pill ok plain fw-4">1.4 s</span></div>
+                <div class="m">gpt-5.2 · temperature 0.6 · 流式输出 · 386 Token</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad-sm">
+            <div class="card-head mb-10"><span class="card-title">会话明细</span><span class="muted small">最近 7 日 · 共 1,284 条会话</span></div>
+            <div class="table-body">
+              <table class="data">
+                <thead>
+                  <tr>
+                    <th>会话 ID</th><th>Agent</th><th>发起时间</th><th class="num">轮次</th><th class="num">耗时</th><th class="num">Token</th><th>结果</th><th class="right col-act-sm">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono small">conv-20261218-0091</td><td>产品咨询助手</td><td>12-18 14:02</td>
+                    <td class="num">2</td><td class="num">1.9 s</td><td class="num">1,590</td>
+                    <td><span class="pill ok">成功</span></td>
+                    <td class="right"><span class="row-actions"><button class="link-act" data-toast="已在新窗口打开完整回放（演示数据）">回放</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono small">conv-20261218-0088</td><td>合同审查 Agent</td><td>12-18 13:47</td>
+                    <td class="num">1</td><td class="num">6.2 s</td><td class="num">8,420</td>
+                    <td><span class="pill ok">成功</span></td>
+                    <td class="right"><span class="row-actions"><button class="link-act" data-toast="已在新窗口打开完整回放（演示数据）">回放</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono small">conv-20261218-0084</td><td>客服工单摘要</td><td>12-18 13:21</td>
+                    <td class="num">1</td><td class="num">—</td><td class="num">—</td>
+                    <td><span class="pill warn">失败 · 模型超时</span></td>
+                    <td class="right"><span class="row-actions"><button class="link-act" data-toast="已在新窗口打开完整回放（演示数据）">回放</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono small">conv-20261218-0080</td><td>数据周报生成器</td><td>12-18 11:05</td>
+                    <td class="num">3</td><td class="num">4.8 s</td><td class="num">3,106</td>
+                    <td><span class="pill ok">成功</span></td>
+                    <td class="right"><span class="row-actions"><button class="link-act" data-toast="已在新窗口打开完整回放（演示数据）">回放</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono small">conv-20261217-0412</td><td>产品咨询助手</td><td>12-17 18:33</td>
+                    <td class="num">5</td><td class="num">3.4 s</td><td class="num">4,218</td>
+                    <td><span class="pill ok">成功</span></td>
+                    <td class="right"><span class="row-actions"><button class="link-act" data-toast="已在新窗口打开完整回放（演示数据）">回放</button></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <span>每页 5 条 · 共 1,284 条</span>
+              <div class="pages">
+                <button class="pg" disabled>‹</button>
+                <button class="pg cur">1</button>
+                <button class="pg" data-toast="演示数据：共 257 页">2</button>
+                <button class="pg" data-toast="演示数据：共 257 页">3</button>
+                <button class="pg" data-toast="演示数据：共 257 页">›</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/conversations.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据统计 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">数据统计 <span class="sub">用量 · 费用 · 效果</span></div>
+          <div class="muted small mt-3">统计口径：成功调用按请求计数，费用按 Token 单价折算（元 / 百万 Token）</div>
+        </div>
+        <div class="page-actions">
+          <div class="seg mr-4" data-seg>
+            <button type="button">近 7 日</button>
+            <button type="button" class="cur">近 30 日</button>
+            <button type="button">自定义</button>
+          </div>
+          <button class="btn" data-toast="统计报表已导出 Excel（演示数据）"><span data-ico="download"></span>导出报表</button>
+        </div>
+      </div>
+
+      <!-- KPI 统计条 -->
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-label">30 日总调用</div>
+          <div class="kpi-value">382,410<small>次</small></div>
+          <div class="kpi-delta"><span class="up">↑ 11.2%</span><span class="muted">较上月</span></div>
+          <span class="kpi-spark" data-sparkline="9.8,10.2,11.4,10.8,12.1,11.6,13.4,12.9,14.1"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Token 消耗</div>
+          <div class="kpi-value">1.24<small>亿</small></div>
+          <div class="kpi-delta"><span class="up">↑ 7.8%</span><span class="muted">输入 : 输出 ≈ 6.8 : 3.2</span></div>
+          <span class="kpi-spark" data-sparkline="32,35,33,38,41,39,44,42,47"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">总费用</div>
+          <div class="kpi-value">¥ 38,612</div>
+          <div class="kpi-delta"><span class="down">↑ 9.4%</span><span class="muted">日均 ¥ 1,287</span></div>
+          <span class="kpi-spark" data-sparkline="1020,1080,1150,1090,1180,1210,1190,1260,1286"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">平均成功率</div>
+          <div class="kpi-value">97.1<small>%</small></div>
+          <div class="kpi-delta"><span class="flat">— 波动 ±0.6%</span></div>
+          <span class="kpi-spark" data-sparkline="96.8,97.2,96.5,97.4,97.1,97.6,96.9,97.3,97.1"></span>
+        </div>
+      </div>
+
+      <!-- 用量与费用趋势 -->
+      <div class="grid g-2 mt-14">
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">调用量趋势 <span class="hint">按日 · 堆叠：成功 / 失败</span></span>
+            <div class="chart-legend">
+              <span><i class="legend-primary"></i>成功</span>
+              <span><i class="legend-warn"></i>失败</span>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-usage" class="chart-h-236"></canvas></div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">费用趋势 <span class="hint">元 / 日</span></span>
+            <div class="chart-legend"><span><i class="legend-cyan"></i>日费用</span><span><i class="legend-dash"></i>7 日均线</span></div>
+          </div>
+          <div class="chart-box"><canvas id="chart-cost" class="chart-h-236"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid g-3 mt-14">
+        <!-- 模型占比 -->
+        <div class="card card-pad">
+          <div class="card-head mb-8"><span class="card-title">费用 · 模型占比 <span class="hint">30 日</span></span></div>
+          <div class="chart-box"><canvas id="chart-model-share" class="chart-h-190"></canvas></div>
+          <div class="chart-legend" id="model-share-legend"></div>
+        </div>
+
+        <!-- Agent 用量排行 -->
+        <div class="card card-pad">
+          <div class="card-head mb-8"><span class="card-title">Agent 用量排行 <span class="hint">Token</span></span></div>
+          <div id="agent-rank"></div>
+        </div>
+
+        <!-- 效果评估 -->
+        <div class="card card-pad">
+          <div class="card-head mb-8"><span class="card-title">效果评估 <span class="hint">30 日抽样 4,210 条</span></span></div>
+          <div class="metric">
+            <div class="l"><span>答案采纳率</span><b>82.4%</b></div>
+            <div class="bar"><i class="metric-w-82-4"></i></div>
+          </div>
+          <div class="metric">
+            <div class="l"><span>人工介入率</span><b>9.6%</b></div>
+            <div class="bar"><i class="warn metric-w-9-6"></i></div>
+          </div>
+          <div class="metric">
+            <div class="l"><span>检索命中率（Top-5）</span><b>76.1%</b></div>
+            <div class="bar"><i class="metric-w-76-1"></i></div>
+          </div>
+          <div class="metric">
+            <div class="l"><span>用户满意度（1–5）</span><b>4.3</b></div>
+            <div class="bar"><i class="metric-w-86"></i></div>
+          </div>
+          <div class="metric mb-4">
+            <div class="l"><span>首次响应时长 P50</span><b>2.6 s</b></div>
+            <div class="bar"><i class="metric-w-43"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模型 × 费用 明细表 -->
+      <div class="card card-pad mt-14">
+        <div class="card-head mb-8">
+          <span class="card-title">分模型用量明细 <span class="hint">近 30 日 · 按费用排序</span></span>
+          <a class="card-link" href="models.html">前往模型管理</a>
+        </div>
+        <div class="table-body">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>模型</th><th>供应商</th><th class="num">调用次数</th><th class="num">Token 消耗</th>
+                <th class="num">输入费用</th><th class="num">输出费用</th><th class="num">合计</th><th class="col-share">占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-main mono">gpt-5.2</td><td>OpenAI 官方</td>
+                <td class="num">187,334</td><td class="num">6,842 万</td>
+                <td class="num">¥ 17,532</td><td class="num">¥ 11,864</td><td class="num">¥ 29,396</td>
+                <td><span class="meter"><span class="bar"><i class="w-76"></i></span><span class="v">76.1%</span></span></td>
+              </tr>
+              <tr>
+                <td class="cell-main mono">claude-opus-5.5</td><td>Anthropic</td>
+                <td class="num">38,210</td><td class="num">1,970 万</td>
+                <td class="num">¥ 2,058</td><td class="num">¥ 686</td><td class="num">¥ 2,744</td>
+                <td><span class="meter"><span class="bar"><i class="w-7"></i></span><span class="v">7.1%</span></span></td>
+              </tr>
+              <tr>
+                <td class="cell-main mono">gpt-5.2-mini</td><td>OpenAI 官方</td>
+                <td class="num">52,806</td><td class="num">1,044 万</td>
+                <td class="num">¥ 459</td><td class="num">¥ 1,828</td><td class="num">¥ 2,287</td>
+                <td><span class="meter"><span class="bar"><i class="w-6"></i></span><span class="v">5.9%</span></span></td>
+              </tr>
+              <tr>
+                <td class="cell-main mono">text-embedding-v4</td><td>OpenAI 官方</td>
+                <td class="num">94,610</td><td class="num">1,892 万</td>
+                <td class="num">¥ 4,185</td><td class="num">—</td><td class="num">¥ 4,185</td>
+                <td><span class="meter"><span class="bar"><i class="w-11"></i></span><span class="v">10.8%</span></span></td>
+              </tr>
+              <tr>
+                <td class="cell-main mono">chenguang-local-7b</td><td>本地推理服务</td>
+                <td class="num">9,450</td><td class="num">612 万</td>
+                <td class="num">—</td><td class="num">—</td><td class="num">免费</td>
+                <td><span class="meter"><span class="bar"><i class="w-0"></i></span><span class="v">0.0%</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small table-note">占比指各模型「合计费用」占收费模型总费用（¥ 38,612）比例；本地模型不计费。</p>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/analytics.js"></script>
+</body>
+</html>

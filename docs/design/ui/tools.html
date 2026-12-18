@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工具管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">工具管理 <span class="sub">内置工具 · HTTP API · 自定义函数</span></div>
+          <div class="muted small mt-3">权限码 tool:list / tool:manage · 「测试」为执行类动作，归 manage 档</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="工具清单已导出（演示数据）">导出清单</button>
+          <button class="btn btn-primary" data-modal-open="m-new">注册工具</button>
+        </div>
+      </div>
+
+      <div class="chip-strip">
+        <div class="chip-cell"><div class="l">工具总数</div><div class="v">6</div></div>
+        <div class="chip-cell"><div class="l">已启用</div><div class="v">5</div></div>
+        <div class="chip-cell"><div class="l">7 日总调用</div><div class="v">14,272</div></div>
+        <div class="chip-cell"><div class="l">平均成功率</div><div class="v">98.2<small class="unit">%</small></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search"><span data-ico="search"></span><input type="text" id="kw" placeholder="搜索工具"></div>
+          <select class="select select-md" id="f-type">
+            <option value="">全部类型</option><option>builtin</option><option>http_api</option><option>custom_function</option>
+          </select>
+          <span class="spacer"></span>
+          <span class="muted small">点击行查看配置与参数定义</span>
+        </div>
+        <div class="table-body">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>类型</th>
+                <th>状态</th>
+                <th class="num">7 日调用</th>
+                <th class="num">成功率</th>
+                <th class="num">平均耗时</th>
+                <th class="right col-act">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tool-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 6 条</span>
+          <div class="pages"><button class="pg cur">1</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 工具详情 -->
+<div class="modal-mask" id="m-detail">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">工具详情 · <span id="d-name" class="mono">查询订单</span></span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid row-gap-10 mb-12">
+        <div><div class="muted small">端点</div><div class="cell-main mono">GET https://api.chenguang.internal/open/order/{order_id}</div></div>
+        <div><div class="muted small">鉴权</div><div class="cell-main">Bearer · Header: Authorization</div></div>
+      </div>
+      <div class="field"><label>函数定义（function_definition）</label>
+        <div class="code code-fn">{"name": "query_order", "parameters": {"order_id": {"type": "string", "required": true}}}</div>
+      </div>
+      <div class="field"><label>测试参数（JSON）</label>
+        <div class="row gap-8">
+          <input type="text" class="input mono fs-12" value='{ "order_id": "CH-20261212-009" }'>
+          <button class="btn btn-primary no-shrink" data-toast="工具测试成功 · 214 ms · 200 OK（演示数据）">调用</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-modal-close>关闭</button>
+      <button class="btn" data-toast="工具配置已更新（演示数据）">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 注册工具 -->
+<div class="modal-mask" id="m-new">
+  <div class="modal lg">
+    <div class="modal-head">
+      <span class="modal-title">注册工具</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="工具已注册（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="实时汇率" required></div>
+          <div class="field">
+            <label>类型 <span class="req">*</span></label>
+            <select><option>http_api</option><option>builtin</option><option>custom_function</option></select>
+            <div class="hint">与后端枚举保持一致：builtin / http_api / custom_function</div>
+          </div>
+          <div class="field full"><label>端点（http_api）</label><input type="text" class="mono" value="https://fx.chenguang.internal/rate?from=USD&amp;to=CNY"></div>
+          <div class="field full"><label>参数定义（JSON Schema）</label>
+            <textarea rows="4" class="mono fs-12">{ "from": { "type": "string", "required": true }, "to": { "type": "string", "required": true } }</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">注册并测试</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/tools.js"></script>
+</body>
+</html>

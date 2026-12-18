@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工作台 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">工作台 <span class="sub">早上好，系统管理员 · 2026 年 12 月 18 日 星期五</span></div>
+          <div class="muted small mt-3">平台运行 42 天 · 全部服务正常</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" data-toast="演示环境：刷新数据">刷新</button>
+          <a class="btn" href="conversations.html">对话日志</a>
+          <a class="btn btn-primary" href="agents.html">进入 Agent 管理</a>
+        </div>
+      </div>
+
+      <!-- KPI 统计条（单一卡片 + 竖分隔，迷你趋势线由脚本注入） -->
+      <div class="kpi-strip" id="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-label">今日调用量</div>
+          <div class="kpi-value">12,847<small>次</small></div>
+          <div class="kpi-delta"><span class="up">↑ 8.6%</span><span class="muted">较昨日</span></div>
+          <span class="kpi-spark" data-spark="8200,9400,7800,10100,9600,11200,12847"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">今日 Token 消耗</div>
+          <div class="kpi-value">418.2<small>万</small></div>
+          <div class="kpi-delta"><span class="up">↑ 4.1%</span><span class="muted">较昨日</span></div>
+          <span class="kpi-spark" data-spark="320,298,352,361,402,388,418"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Agent 成功率（7 日）</div>
+          <div class="kpi-value">97.4<small>%</small></div>
+          <div class="kpi-delta"><span class="flat">— 与上周持平</span></div>
+          <span class="kpi-spark" data-spark="96.8,97.1,96.5,97.8,97.2,97.5,97.4"></span>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">今日费用</div>
+          <div class="kpi-value">¥ 1,286.40</div>
+          <div class="kpi-delta"><span class="down">↑ 12.3%</span><span class="muted">高于 7 日均值</span></div>
+          <span class="kpi-spark" data-spark="980,1050,920,1105,1080,1140,1286"></span>
+        </div>
+      </div>
+
+      <div class="grid g-2-1">
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">调用量趋势 <span class="hint">近 7 日 · 成功 / 失败</span></span>
+            <div class="chart-legend">
+              <span><i class="legend-primary"></i>成功调用</span>
+              <span><i class="legend-warn"></i>失败调用</span>
+              <span><i class="legend-dash"></i>上周同期</span>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chart-trend" class="chart-h-238"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">Agent 排行 <span class="hint">7 日调用量</span></span>
+            <a class="card-link" href="agents.html">查看全部</a>
+          </div>
+          <div id="rank-list"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2 mt-14">
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">待办事项</span>
+            <span class="pill warn">3 项待处理</span>
+          </div>
+          <div class="event-row">
+            <span class="event-ico amber" data-ico="alert"></span>
+            <div class="grow">
+              <div class="event-title">知识库「产品文档库」有 2 个文档处理失败</div>
+              <div class="event-sub">sales-guide-v3.pdf 等 · 10 分钟前 · <a href="knowledge.html">前往处理</a></div>
+            </div>
+            <button class="btn btn-sm" data-toast="演示环境：已重试 2 个文档">重试</button>
+          </div>
+          <div class="event-row">
+            <span class="event-ico blue" data-ico="rocket"></span>
+            <div class="grow">
+              <div class="event-title">「客服助手 Agent」草稿 v0.9 可发布</div>
+              <div class="event-sub">测试通过 14 / 14 · <a href="agent-detail.html">前往发布</a></div>
+            </div>
+            <button class="btn btn-sm btn-primary" data-toast="已发布 v1.3（演示数据）">发布</button>
+          </div>
+          <div class="event-row">
+            <span class="event-ico gray" data-ico="user"></span>
+            <div class="grow">
+              <div class="event-title">3 名新用户待分配角色</div>
+              <div class="event-sub">zhang.wei、li.lei、wang.fang · <a href="system.html#users">前往分配</a></div>
+            </div>
+            <button class="btn btn-sm" data-nav="system.html#users">分配</button>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head mb-8">
+            <span class="card-title">系统事件</span>
+            <span class="muted small">最近 24 小时</span>
+          </div>
+          <div class="event-row">
+            <span class="event-ico green" data-ico="check"></span>
+            <div><div class="event-title">模型 gpt-5.2 连接测试成功</div><div class="event-sub">供应商 OpenAI 官方 · 11:42 · 耗时 214 ms</div></div>
+          </div>
+          <div class="event-row">
+            <span class="event-ico blue" data-ico="clock"></span>
+            <div><div class="event-title">「合同审查 Agent」回滚至 v1.1</div><div class="event-sub">操作人：operator.zhaomin · 09:18</div></div>
+          </div>
+          <div class="event-row">
+            <span class="event-ico gray" data-ico="database"></span>
+            <div><div class="event-title">数据库每日备份完成（chenguang_backup_1218.sql）</div><div class="event-sub">02:00 · 大小 48.6 MB</div></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/dashboard.js"></script>
+</body>
+</html>

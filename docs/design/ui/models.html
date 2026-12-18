@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">模型管理 <span class="sub">模型供应商与模型配置</span></div>
+          <div class="muted small mt-3">权限码 model:list / model:manage · 供应商页签需 provider:list / provider:manage</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="价格已同步（演示数据）">同步价格</button>
+          <button class="btn btn-primary" data-modal-open="m-model">添加模型</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab cur" data-tabbtn="models">模型列表 <span class="cnt">9</span></button>
+        <button class="tab" data-tabbtn="providers">供应商 <span class="cnt">5</span></button>
+        <button class="tab" data-tabbtn="test">模型测试</button>
+      </div>
+
+      <!-- 模型列表 -->
+      <div class="tab-panel show" data-panel="models">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search"><span data-ico="search"></span><input type="text" id="kw" placeholder="搜索名称 / 模型标识"></div>
+            <span class="spacer"></span>
+            <span class="muted small">价格单位：元 / 百万 Token</span>
+          </div>
+          <div class="table-body">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>名称</th>
+                  <th>供应商</th>
+                  <th class="num">上下文</th>
+                  <th class="num">输入价</th>
+                  <th class="num">输出价</th>
+                  <th>能力</th>
+                  <th>状态</th>
+                  <th class="right col-rate">操作</th>
+                </tr>
+              </thead>
+              <tbody id="model-rows"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>共 9 条</span>
+            <div class="pages"><button class="pg cur">1</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 供应商 -->
+      <div class="tab-panel" data-panel="providers">
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="search"><span data-ico="search"></span><input type="text" placeholder="搜索供应商"></div>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" data-modal-open="m-provider">添加供应商</button>
+          </div>
+          <div class="table-body">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>名称</th>
+                  <th>类型</th>
+                  <th class="mono small">端点</th>
+                  <th class="num">模型数</th>
+                  <th>连接状态</th>
+                  <th class="right col-act-lg">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-main">OpenAI 官方</td><td><span class="tag">openai</span></td>
+                  <td class="muted">api.openai.com/v1</td><td class="num">4</td>
+                  <td><span class="pill ok">正常</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-toast="连接测试成功 · 214 ms（演示数据）">测试</button><button class="link-act" data-toast="供应商已更新（演示数据）">编辑</button></span></td>
+                </tr>
+                <tr>
+                  <td class="cell-main">Anthropic</td><td><span class="tag">anthropic</span></td>
+                  <td class="muted">api.anthropic.com/v1</td><td class="num">3</td>
+                  <td><span class="pill ok">正常</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-toast="连接测试成功 · 342 ms（演示数据）">测试</button><button class="link-act" data-toast="供应商已更新（演示数据）">编辑</button></span></td>
+                </tr>
+                <tr>
+                  <td class="cell-main">DeepSeek</td><td><span class="tag">custom</span></td>
+                  <td class="muted">api.deepseek.com/v1</td><td class="num">2</td>
+                  <td><span class="pill ok">正常</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-toast="连接测试成功 · 187 ms（演示数据）">测试</button><button class="link-act" data-toast="供应商已更新（演示数据）">编辑</button></span></td>
+                </tr>
+                <tr>
+                  <td class="cell-main">本地推理服务（私有化）</td><td><span class="tag blue">local</span></td>
+                  <td class="muted">10.20.1.15:8000/v1</td><td class="num">1</td>
+                  <td><span class="pill warn">延迟</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-toast="连接测试成功 · 2,140 ms（演示数据）">测试</button><button class="link-act" data-toast="供应商已更新（演示数据）">编辑</button></span></td>
+                </tr>
+                <tr>
+                  <td class="cell-main">OpenAI 代理（备用）</td><td><span class="tag">custom</span></td>
+                  <td class="muted">llm-gw.chenguang.internal:8443</td><td class="num">0</td>
+                  <td><span class="pill warn">异常</span></td>
+                  <td class="right"><span class="row-actions"><button class="link-act" data-toast="连接测试失败：502 Bad Gateway（演示数据）" data-toast-type="warn">测试</button><button class="link-act danger" data-toast="供应商已删除（演示数据）">删除</button></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模型测试 -->
+      <div class="tab-panel" data-panel="test">
+        <div class="card test-panel">
+          <div class="card-head mb-10">
+            <span class="card-title">模型测试 <span class="hint">POST /models/{id}/test · 结果不计费</span></span>
+          </div>
+          <div class="form-grid mb-14">
+            <div class="field"><label>模型</label>
+              <select><option>gpt-5.2（OpenAI 官方）</option><option>claude-opus-5.5（Anthropic）</option><option>deepseek-v4</option><option>chenguang-local-7b</option></select>
+            </div>
+            <div class="field"><label>温度</label><input type="number" value="0.7" min="0" max="2" step="0.1"></div>
+          </div>
+          <div class="field"><label>提示词</label>
+            <textarea rows="3" class="mono fs-12">用一句话介绍你自己</textarea>
+          </div>
+          <div class="row end">
+            <button class="btn btn-primary" data-toast="测试完成：gpt-5.2 响应正常 · 耗时 1.8 s · 输出 42 Token（演示数据）">运行测试</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- 添加模型 -->
+<div class="modal-mask" id="m-model">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">添加模型</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="模型已添加（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="gpt-5.2" required></div>
+          <div class="field"><label>模型标识 <span class="req">*</span></label><input type="text" value="gpt-5.2" class="mono" required></div>
+          <div class="field"><label>供应商 <span class="req">*</span></label>
+            <select><option>OpenAI 官方</option><option>Anthropic</option><option>DeepSeek</option><option>本地推理服务（私有化）</option></select>
+          </div>
+          <div class="field"><label>上下文长度（Token）</label><input type="number" value="128000"></div>
+          <div class="field"><label>输入价格（元 / 百万 Token）</label><input type="number" value="11.02" step="0.01"></div>
+          <div class="field"><label>输出价格（元 / 百万 Token）</label><input type="number" value="36.74" step="0.01"></div>
+        </div>
+        <div class="field mb-4"><label>能力</label>
+          <div class="row wrap gap-8">
+            <label class="check-line"><input type="checkbox" checked> 对话</label>
+            <label class="check-line"><input type="checkbox" checked> 工具调用</label>
+            <label class="check-line"><input type="checkbox"> 视觉理解</label>
+            <label class="check-line"><input type="checkbox"> 嵌入</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 添加供应商 -->
+<div class="modal-mask" id="m-provider">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">添加供应商</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="供应商已添加，可立即测试连接（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="阿里云 DashScope" required></div>
+          <div class="field"><label>类型</label>
+            <select><option>custom</option><option>openai</option><option>anthropic</option><option>aliyun</option><option>local</option></select>
+          </div>
+        </div>
+        <div class="field"><label>端点 <span class="req">*</span></label><input type="text" value="https://dashscope.aliyuncs.com/compatible-mode/v1" class="mono" required></div>
+        <div class="field mb-4"><label>API Key</label>
+          <input type="password" value="sk-••••••••••••" placeholder="••••••" >
+          <div class="hint">保存后仅展示掩码，可随时更换；密钥存于 <span class="mono">model_providers.api_key</span>（加密存储）</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="button" class="btn" data-toast="连接测试成功 · 198 ms（演示数据）">测试连接</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/models.js"></script>
+</body>
+</html>

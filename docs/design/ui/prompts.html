@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt 管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">Prompt 管理 <span class="sub">模板、变量与版本发布</span></div>
+          <div class="muted small mt-3">权限码 prompt:list / prompt:manage · 发布即快照，可回滚</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-modal-open="m-preview">预览模板</button>
+          <button class="btn btn-primary" data-modal-open="m-new">新建 Prompt</button>
+        </div>
+      </div>
+
+      <div class="chip-strip">
+        <div class="chip-cell"><div class="l">模板总数</div><div class="v">8</div></div>
+        <div class="chip-cell"><div class="l">已发布</div><div class="v">6<em>published</em></div></div>
+        <div class="chip-cell"><div class="l">草稿</div><div class="v">2<em>draft</em></div></div>
+        <div class="chip-cell"><div class="l">近 7 日引用次数</div><div class="v">3,482</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search"><span data-ico="search"></span><input type="text" id="kw" placeholder="搜索名称 / 描述 / 变量"></div>
+          <select class="select select-narrow" id="f-cat">
+            <option value="">全部分类</option><option>系统提示词</option><option>任务指令</option><option>检索增强</option>
+          </select>
+          <span class="spacer"></span>
+          <span class="muted small">点击「版本」查看历史与回滚</span>
+        </div>
+        <div class="table-body">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>分类</th>
+                <th>变量</th>
+                <th class="mono small">当前版本</th>
+                <th>状态</th>
+                <th class="num">7 日引用</th>
+                <th class="right col-act">操作</th>
+              </tr>
+            </thead>
+            <tbody id="prompt-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span>共 8 条</span>
+          <div class="pages"><button class="pg cur">1</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 新建 / 编辑 Prompt -->
+<div class="modal-mask" id="m-new">
+  <div class="modal lg">
+    <div class="modal-head">
+      <span class="modal-title">新建 Prompt</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="Prompt 草稿已创建（演示数据）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field"><label>名称 <span class="req">*</span></label><input type="text" value="售后安抚话术" required></div>
+          <div class="field"><label>分类</label>
+            <select><option>任务指令</option><option>系统提示词</option><option>检索增强</option></select>
+          </div>
+          <div class="field full"><label>标签</label>
+            <div class="row wrap"><span class="tag blue">售后</span><span class="tag blue">客服</span><span class="tag">v2 基线</span></div>
+          </div>
+          <div class="field full"><label>内容 <span class="req">*</span> <span class="muted small fw-4">变量用 {{双花括号}} 声明</span></label>
+            <textarea rows="7" class="mono fs-12">你是售后客服 {{agent_name}}。用户反馈：{{user_issue}}。
+请按以下结构回复：
+1. 先共情，复述用户问题；
+2. 给出处理方案（引用知识库结论）；
+3. 承诺时限，必要时创建工单。
+语气保持温和专业，不使用夸大承诺。</textarea>
+          </div>
+          <div class="field full">
+            <label>变量声明</label>
+            <table class="data fs-12">
+              <thead><tr><th class="col-v-name">名称</th><th class="col-v-type">类型</th><th>说明</th><th class="col-v-req">必填</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">agent_name</td><td>string</td><td>Agent 展示名</td><td><span class="pill ok plain auto-h">是</span></td></tr>
+                <tr><td class="mono">user_issue</td><td>text</td><td>用户问题原文</td><td><span class="pill ok plain auto-h">是</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="button" class="btn" data-toast="草稿已保存（演示数据）">保存草稿</button>
+        <button type="submit" class="btn btn-primary">创建并发布</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 版本管理（行内展开的抽屉式模态） -->
+<div class="modal-mask" id="m-versions">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">版本历史 · <span id="v-prompt-name" class="mono">客服开场白</span></span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="trace-step ok">
+        <span class="trace-dot"></span>
+        <div class="t start">v3 <span class="pill ok plain">当前</span></div>
+        <div class="m">admin · 2026-12-08 · 更新开场语，增加多语言分支</div>
+      </div>
+      <div class="trace-step">
+        <span class="trace-dot"></span>
+        <div class="t start">v2 <button class="link-act ml-auto" data-toast="已回滚至 v2（演示数据）">回滚</button></div>
+        <div class="m">operator.zhaomin · 2026-10-21 · 补充节假日话术</div>
+      </div>
+      <div class="trace-step">
+        <span class="trace-dot"></span>
+        <div class="t start">v1 <button class="link-act ml-auto" data-toast="已回滚至 v1（演示数据）">回滚</button></div>
+        <div class="m">admin · 2026-08-30 · 首个版本</div>
+      </div>
+      <p class="muted small mt-6">回滚将把选中版本置为当前，并自动生成新的版本记录（如 v4），不删除历史。请求体需传 <span class="mono">version_id</span>（对应后端 RollbackRequest）。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-modal-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 预览 -->
+<div class="modal-mask" id="m-preview">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title">模板预览 · 变量渲染</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>agent_name</label><input type="text" value="辰光客服"></div>
+        <div class="field"><label>user_issue</label><input type="text" value="收到货后开箱缺少配件"></div>
+      </div>
+      <div class="field mb-4"><label>渲染结果（{{变量}} 已替换）</label>
+        <div class="code code-block" id="preview-out">你是售后客服 辰光客服。用户反馈：收到货后开箱缺少配件。
+请按以下结构回复：
+1. 先共情，复述用户问题；
+2. 给出处理方案（引用知识库结论）；
+3. 承诺时限，必要时创建工单。</div>
+      </div>
+      <div class="row end mt-10">
+        <button class="btn" data-toast="预览已更新（演示数据）">重新渲染</button>
+        <button class="btn btn-primary" data-toast="内容已复制到剪贴板（演示数据）">复制</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/prompts.js"></script>
+</body>
+</html>

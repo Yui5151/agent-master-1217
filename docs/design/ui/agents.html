@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 管理 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div>
+          <div class="page-title">Agent 管理 <span class="sub">创建、编排与发布你的智能体</span></div>
+          <div class="muted small mt-3">共 12 个 Agent · 5 个运行中 · 权限码 agent:list / agent:manage</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" data-toast="已导出 12 个 Agent 配置（演示数据）">导出配置</button>
+          <button class="btn btn-primary" data-modal-open="m-create">创建 Agent</button>
+        </div>
+      </div>
+
+      <div class="chip-strip" id="chip-strip">
+        <div class="chip-cell"><div class="l">Agent 总数</div><div class="v">12</div></div>
+        <div class="chip-cell"><div class="l">运行中</div><div class="v">5<em>active</em></div></div>
+        <div class="chip-cell"><div class="l">草稿</div><div class="v">3<em>draft</em></div></div>
+        <div class="chip-cell"><div class="l">近 7 日成功率</div><div class="v">97.4<small class="unit">%</small></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search">
+            <span data-ico="search"></span>
+            <input type="text" id="kw" placeholder="搜索名称 / 描述">
+          </div>
+          <select class="select select-narrow" id="f-type">
+            <option value="">全部类型</option>
+            <option>对话型</option><option>分析型</option><option>工作流型</option><option>创意型</option>
+          </select>
+          <select class="select select-narrow" id="f-status">
+            <option value="">全部状态</option>
+            <option>运行中</option><option>已停止</option><option>草稿</option><option>异常</option>
+          </select>
+          <span class="spacer"></span>
+          <span class="muted small">点击行进入详情 · 操作需 agent:manage 权限</span>
+        </div>
+        <div class="table-body">
+          <table class="data">
+            <thead>
+              <tr>
+                <th class="col-name">名称</th>
+                <th>类型</th>
+                <th>状态</th>
+                <th>当前版本</th>
+                <th>模型</th>
+                <th class="num">7 日调用</th>
+                <th class="col-rate">成功率</th>
+                <th class="num col-act-lg">操作</th>
+              </tr>
+            </thead>
+            <tbody id="agent-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="agent-total">共 12 条 · 每页 10 条</span>
+          <div class="pages">
+            <button class="pg" id="agent-prev" aria-label="上一页" disabled>‹</button>
+            <span class="pages" id="agent-pager"></span>
+            <button class="pg" id="agent-next" aria-label="下一页" disabled>›</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 创建 / 编辑 Agent -->
+<div class="modal-mask" id="m-create">
+  <div class="modal lg">
+    <div class="modal-head">
+      <span class="modal-title" id="m-create-title">创建 Agent</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="Agent 已创建（演示数据，未写入）">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>名称 <span class="req">*</span></label>
+            <input type="text" value="客服助手 Agent" required>
+          </div>
+          <div class="field">
+            <label>类型</label>
+            <div class="seg" data-seg>
+              <button type="button" class="cur">对话型</button>
+              <button type="button">分析型</button>
+              <button type="button">工作流型</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label>描述</label>
+            <input type="text" value="面向售后场景的多轮对话助手，接入产品知识库" placeholder="一句话说明用途">
+          </div>
+          <div class="field">
+            <label>模型</label>
+            <select>
+              <option>gpt-5.2（OpenAI 官方）</option>
+              <option>claude-opus-5.5（Anthropic）</option>
+              <option>deepseek-v4（DeepSeek）</option>
+              <option>chenguang-local-7b（本地私有化）</option>
+            </select>
+            <div class="hint">在 <a href="models.html">模型管理</a> 中维护</div>
+          </div>
+          <div class="field">
+            <label>温度 Temperature</label>
+            <input type="number" value="0.7" min="0" max="2" step="0.1">
+          </div>
+          <div class="field full">
+            <label>系统提示词</label>
+            <textarea rows="3" class="mono fs-12">你是辰光科技的客服助手，请基于知识库回答用户问题，回答控制在 300 字以内。</textarea>
+            <div class="hint">可引用 <a href="prompts.html">Prompt 管理</a> 中的变量模板，如 {{user_name}}</div>
+          </div>
+          <div class="field full">
+            <label>知识库</label>
+            <div>
+              <label class="check-line mb-6"><input type="checkbox" checked> 产品文档库（128 文档 / 1,432 分段）</label>
+              <label class="check-line mb-6"><input type="checkbox"> 客服话术库（42 文档 / 388 分段）</label>
+              <label class="check-line"><input type="checkbox"> 合同条款库（66 文档 / 751 分段）</label>
+            </div>
+            <div class="hint">管理入口：<a href="knowledge.html">知识库</a></div>
+          </div>
+          <div class="field full">
+            <label>工具</label>
+            <div>
+              <label class="check-line mb-6"><input type="checkbox" checked> 查询订单（http_api）</label>
+              <label class="check-line mb-6"><input type="checkbox" checked> 创建工单（builtin）</label>
+              <label class="check-line"><input type="checkbox"> 实时汇率（http_api）</label>
+            </div>
+            <div class="hint">管理入口：<a href="tools.html">工具管理</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">创建</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 发布 Agent -->
+<div class="modal-mask" id="m-publish">
+  <div class="modal sm">
+    <div class="modal-head">
+      <span class="modal-title">发布 Agent</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <form data-demo-form data-demo-msg="已发布 v1.3（演示数据）">
+      <div class="modal-body">
+        <p class="muted mb-12">发布将把当前草稿固化为 <b class="mono">v1.3</b> 版本快照，线上调用立即生效，可随时在 <a href="agent-detail.html">版本历史</a> 中回滚。</p>
+        <div class="field">
+          <label>版本说明 <span class="req">*</span></label>
+          <input type="text" value="接入工单创建工具，优化订单查询话术" required>
+        </div>
+        <label class="check-line"><input type="checkbox" checked> 发布后自动启动（保持 active）</label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-modal-close>取消</button>
+        <button type="submit" class="btn btn-primary">发布</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 删除确认（琥珀警示，非红） -->
+<div class="modal-mask" id="m-del">
+  <div class="modal sm">
+    <div class="modal-head">
+      <span class="modal-title">删除 Agent</span>
+      <button class="modal-close" data-modal-close aria-label="关闭"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div class="confirm-body">
+        <div class="confirm-ico" data-ico="trash" data-ico-size="20"></div>
+        <div class="q">确认删除该 Agent？</div>
+        <div class="d">将同时删除其全部版本快照与配置。<br>删除后不可恢复，历史调用记录保留 30 天。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-modal-close>取消</button>
+      <button class="btn btn-warn solid" data-toast="已删除（演示数据）">删除</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/agents.js"></script>
+</body>
+</html>

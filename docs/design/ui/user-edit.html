@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户编辑 · 辰光 Agent 平台</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="shell-body">
+    <header class="topbar" id="topbar"></header>
+    <main class="main">
+
+      <div class="page-head">
+        <div class="row gap-14">
+          <span class="avatar avatar-lg" aria-hidden="true">张</span>
+          <div>
+            <div class="page-title">编辑用户 <span class="mono small muted fw-4">zhang.wei</span></div>
+            <div class="muted small mt-3">PUT /users/{id} · 需 user:update 权限 · 修改即时生效</div>
+          </div>
+        </div>
+        <div class="page-actions">
+          <a class="btn btn-ghost" href="system.html#users">返回用户列表</a>
+          <button class="btn" data-toast="密码重置链接已发送（演示数据）">重置密码</button>
+          <button class="btn btn-primary" data-toast="用户资料已保存（演示数据）">保存</button>
+        </div>
+      </div>
+
+      <div class="grid g-1-2">
+        <!-- 资料 -->
+        <div class="card card-pad">
+          <div class="card-head mb-10"><span class="card-title">基本资料</span></div>
+          <div class="field">
+            <label>用户名 <span class="req">*</span></label>
+            <input type="text" value="zhang.wei" class="mono">
+            <div class="hint">登录名，唯一；修改后旧名 7 天内仍可登录（别名保留）</div>
+          </div>
+          <div class="field">
+            <label>姓名</label>
+            <input type="text" value="张伟">
+          </div>
+          <div class="field">
+            <label>邮箱 <span class="req">*</span></label>
+            <input type="email" value="zhang.wei@chenguang.com">
+          </div>
+          <div class="field">
+            <label>部门</label>
+            <input type="text" value="智能客服部">
+          </div>
+        </div>
+
+        <!-- 角色与状态 -->
+        <div>
+          <div class="card card-pad">
+            <div class="card-head mb-10"><span class="card-title">角色分配 <span class="hint">role:assign</span></span></div>
+            <div class="field mb-12">
+              <label class="check-line mb-7"><input type="checkbox" checked> operator（运营人员）<span class="pill info plain auto-h">当前</span></label>
+              <label class="check-line mb-7"><input type="checkbox"> viewer（只读观察者）</label>
+              <label class="check-line"><input type="checkbox"> admin（管理员）<span class="muted small">需二次确认</span></label>
+            </div>
+            <p class="muted small">同一用户可持多角色，权限取并集；超级管理员标识 <span class="mono">is_superuser</span> 由系统授予，不在此勾选。</p>
+          </div>
+
+          <div class="card card-pad">
+            <div class="card-head mb-10"><span class="card-title">账号状态</span></div>
+            <div class="row gap-10 mb-12">
+              <span class="pill ok">已启用</span>
+              <span class="muted small">上次登录 2026-12-17 09:42 · 最近登录 IP 10.20.4.16</span>
+            </div>
+            <label class="check-line"><input type="checkbox" checked> 启用该账号</label>
+            <p class="muted small mt-10">停用后该用户登录态即时失效，历史记录保留。删除用户前请先移除其全部角色。</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/pages/user-edit.js"></script>
+</body>
+</html>
