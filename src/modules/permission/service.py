@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.modules.permission.schema import PermissionUpdate
 from src.core.exceptions import ERR_PERM_NOT_FOUND, ERR_PERM_NOT_FOUND_MSG
 from src.core.exceptions import BizException
+from src.modules.permission.guard import is_valid_permission_code
 from src.modules.permission.model import Permission
 from src.modules.permission.repository import PermissionRepository
 from src.modules.permission.schema import PermissionCreate
@@ -13,6 +14,10 @@ class PermissionService:
         self.repo = PermissionRepository(db)
 
     async def create_permission(self, data: PermissionCreate) -> Permission:
+        # 0. 权限码必须符合「模块:操作」格式，否则无法被通配码命中
+        if not is_valid_permission_code(data.code):
+            raise BizException(code=30002, message="权限码格式不正确，应为「模块:操作」，如 user:list")
+
         # 1. 检查 code 是否已存在，已存在则抛 BizException
         perm = await self.repo.get_by_code(data.code)
         if perm:
@@ -53,13 +58,8 @@ class PermissionService:
 
 
     async def delete_permission(self, permission_id: int) -> None:
-        # # 1. 查找权限，不存在抛异常
-        # perm = await self.get_permission(permission_id)
-        #
-        # # 2. 调用 repo.delete()
-        # await self.repo.delete(perm)
-        # 直接删除
-        #
+        # 不存在时沿用 40003「权限不存在」
+        await self.get_permission(permission_id)
         await self.repo.delete_by_id(permission_id)
 
     async def search_page(self, offset: int,

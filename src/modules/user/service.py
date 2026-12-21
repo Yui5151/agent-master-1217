@@ -31,12 +31,16 @@ class UserService:
             raise BizException(code=404, message="用户不存在")
         return user
 
-    async def update_user(self, user_id: int, data: "UserUpdate") -> User:
+    async def update_user(self, user_id: int, data: "UserUpdate", operator: User) -> User:
         """编辑用户资料（PRD V2 2.4：email/password/is_active 可改，username 不可改）"""
         from src.modules.user.schema import UserUpdate  # 局部导入避免循环
         user = await self.repo.get_by_id(user_id)
         if not user:
             raise BizException(code=404, message="用户不存在")
+        if user.is_superuser and not operator.is_superuser:
+            raise BizException(code=403, message="无权修改超级管理员")
+        if data.is_active is False and user_id == operator.id:
+            raise BizException(code=400, message="不能禁用自己")
         if data.email is not None:
             exists = await self.repo.get_by_email(data.email)
             if exists and exists.id != user_id:
@@ -86,5 +90,12 @@ class UserService:
                           keyword: str | None) -> tuple[list[User], int]:
         return await self.repo.search_page(offset, limit, keyword)
 
-    async def delete_user(self, user_id: int) -> None:
+    async def delete_user(self, user_id: int, operator: User) -> None:
+        user = await self.repo.get_by_id(user_id)
+        if not user:
+            raise BizException(code=404, message="用户不存在")
+        if user.is_superuser and not operator.is_superuser:
+            raise BizException(code=403, message="无权删除超级管理员")
+        if user_id == operator.id:
+            raise BizException(code=400, message="不能删除自己")
         await self.repo.delete_by_id(user_id)

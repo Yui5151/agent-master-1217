@@ -22,11 +22,9 @@ async def get_current_user(
         # auto_error=False 后缺 token 头走这里，与 token 失效统一为业务码 401（PRD V2 4.4）
         raise BizException(code=401, message="未登录或 token 已过期")
     try:
-        print(f"前端传递的token: {token}")
         payload = verify_jwt(token)
         user_id = int(payload.get("sub"))
     except Exception as e:
-        print(f"token 校验失败: {token} 异常信息: {e}")
         raise BizException(code=401, message="未登录或 token 已过期")
 
     user = await db.get(User, user_id)

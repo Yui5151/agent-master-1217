@@ -32,6 +32,9 @@ def test_wildcard_match_rules():
     assert permission_granted({"*:*"}, "user:delete") is True
     assert permission_granted({"user:list"}, "user:delete") is False
     assert permission_granted({"agent:list"}, "agent:create") is False
+    # 同模块内不同操作互不包含：agent:manage 不满足 agent:list，反之亦然
+    assert permission_granted({"agent:manage"}, "agent:list") is False
+    assert permission_granted({"agent:list"}, "agent:manage") is False
 
 
 @pytest.mark.asyncio
@@ -138,6 +141,7 @@ async def disabled_user():
         await db.flush()
         await db.commit()
         yield u
+        await _delete_user_with_roles(db, u.id)
 
 
 @pytest_asyncio.fixture
@@ -150,6 +154,19 @@ async def plain_user():
         await db.flush()
         await db.commit()
         yield u
+        await _delete_user_with_roles(db, u.id)
+
+
+async def _delete_user_with_roles(db, user_id: int) -> None:
+    """删除测试用户及其 user_roles 关联行，避免残留数据污染后续测试。"""
+    loaded = await db.get(User, user_id)
+    if loaded:
+        # 会话内新建的用户其 roles 关系尚未加载，同步赋值会触发隐式 lazyload
+        # （AsyncSession 下报 MissingGreenlet），先显式加载再清空
+        await db.refresh(loaded, ["roles"])
+        loaded.roles = []
+        await db.delete(loaded)
+        await db.commit()
 
 
 def test_anonymous_get_returns_biz_401(client):
@@ -212,10 +229,6 @@ def test_auth_permissions_returns_role_codes(client):
 
     user_id, code, role_id, perm_id = setup()
 
-    r = client.get("/api/v1/auth/permissions",
-                   headers={"Authorization": f"Bearer {_token_for(user_id)}"})
-    assert code in r.json()["data"]
-
     def cleanup():
         async def _run():
             async with AsyncSessionLocal() as db:
@@ -231,7 +244,13 @@ def test_auth_permissions_returns_role_codes(client):
 
         asyncio.run(_run())
 
-    cleanup()
+    # 断言失败时也要清理，避免残留数据
+    try:
+        r = client.get("/api/v1/auth/permissions",
+                       headers={"Authorization": f"Bearer {_token_for(user_id)}"})
+        assert code in r.json()["data"]
+    finally:
+        cleanup()
 
 
 def test_update_user_requires_user_update_code(client, plain_user):

@@ -4,7 +4,10 @@
 - permission_granted(owned, code)：D2 三规则的唯一实现点（精确 / 模块通配 / *:* 全量）
 - effective_permission_codes(user, db)：用户全部角色权限码并集
 - require_permission(code)：FastAPI 依赖工厂，未登录 401、无权限 403、超管绕过
+- is_valid_permission_code(code)：权限码格式是否规范（模块:操作 / 模块:* / *:*）
 """
+import re
+
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +18,17 @@ from src.modules.user.model import User
 
 # 全量通配权限码（虚拟码：超管 /auth/permissions 返回它；也可授给管理型角色）
 STAR = "*:*"
+
+# 权限码格式：模块名和操作名由字母、数字、下划线组成；操作名可以是 * 表示模块通配
+_PERMISSION_CODE = re.compile(r"^(?:[A-Za-z0-9_]+:(?:[A-Za-z0-9_]+|\*)|\*:\*)$")
+
+
+def is_valid_permission_code(code: str) -> bool:
+    """权限码是否符合「模块:操作」格式。
+
+    通配匹配以冒号前的部分作为模块名，格式不规范的权限码无法被通配码命中。
+    """
+    return bool(_PERMISSION_CODE.match(code))
 
 
 def permission_granted(owned: set[str], code: str) -> bool:

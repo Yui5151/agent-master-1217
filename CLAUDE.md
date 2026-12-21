@@ -99,3 +99,17 @@
 - `README.md`：项目说明
 - `AGENTS.md`：仓库指南（与本文件同步维护，改动需两边一致）
 - `settings.example.json`：Claude Code 配置模板
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `Yui5151/agent-master-1217` (git remote `github`), operated via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` — label strings equal to the role names. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the repo root plus ADRs in `docs/adr/` (neither exists yet; `/domain-modeling` creates them lazily). See `docs/agents/domain.md`.

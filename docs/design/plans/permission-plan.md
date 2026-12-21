@@ -253,7 +253,7 @@ erDiagram
 ### 4.4 索引与约束
 
 - `permissions.code` 唯一约束。
-- `role_permissions` 复合主键 `(role_id, permission_id)` 天然防重复；双外键 DDL 声明 `ON DELETE CASCADE`。**运行时说明**：`PermissionService.delete_permission` 调用 `BaseRepository.delete_by_id`（Core DELETE）且默认 SQLite 未开启 `PRAGMA foreign_keys=ON`，当前删除权限不会清理 `role_permissions` 行（已知缺口，见 README §6 #9）。
+- `role_permissions` 复合主键 `(role_id, permission_id)` 天然防重复；双外键 DDL 声明 `ON DELETE CASCADE`。**运行时说明（2026-12 已修复）**：`src/infra/database.py` 已对 SQLite 方言注册连接事件，每个连接执行 `PRAGMA foreign_keys=ON`（仅注册于 sqlite 方言，MySQL 路径不受影响），DDL 声明的 `ON DELETE CASCADE` 现已在运行时生效——删除权限经 `BaseRepository.delete_by_id` 会级联清理 `role_permissions` 行（回归测试：`test/test_rbac_integrity.py`）。此前「SQLite 未开启外键开关导致级联不生效」属已知缺口（README §6 #9），现已关闭。
 - V2 不做权限缓存：每次请求 `effective_permission_codes` 直接从 `selectin` 已加载的 ORM 关系聚合。
 
 ## 五、Review Focus（验收关注点）
@@ -263,7 +263,7 @@ erDiagram
 - D4：越权统一 `{"code":403,"message":"权限不足"}`，HTTP 状态 200；前端 `alert('权限不足')` 且不跳登录。
 - 门禁拒绝优先于参数校验：匿名 / 无权限请求非法 body 也应先 401 / 403。
 - 权限码不可修改（`PermissionUpdate` 无 `code`）；创建重复 `code` → 30001；查询不存在 → 40003。
-- 删除权限走 `delete_by_id`，当前不会级联清理 `role_permissions` 行（DDL 声明 CASCADE 但运行时未生效，已知缺口，见 README §6 #9）。
+- 删除权限走 `delete_by_id`，DDL 声明的 `ON DELETE CASCADE` 现已在运行时生效（`src/infra/database.py` 对 SQLite 注册 `PRAGMA foreign_keys=ON`），会级联清理 `role_permissions` 行；回归测试 `test/test_rbac_integrity.py::test_delete_permission_removes_role_links`（原「级联不生效」缺口已于 2026-12 关闭）。
 - `permission:list` 可查不可改：仅持 `permission:list` 调用创建/更新/删除 → 403。
 - 前端 `hasPermission` / `matchPermission` 与后端 `permission_granted` 对同一输入必须给出一致结果；权限拉取失败或未加载时 fail-closed 隐藏。
 - 系统管理页面写操作按钮的按钮级 `<PermGate>` 隐藏（PRD §7.3）为已知待补齐项；当前越权由后端 403 拦截。

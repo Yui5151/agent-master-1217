@@ -1,5 +1,9 @@
-from src.core.config import get_settings
+from typing import Any
+
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
+
+from src.core.config import get_settings
 
 settings = get_settings()
 
@@ -14,6 +18,19 @@ engine = create_async_engine(
     pool_pre_ping=True, # 连接池在获取连接时，会先测试连接是否可用
 
 )
+
+
+def _enable_sqlite_foreign_keys(dbapi_connection: Any, connection_record: Any) -> None:
+    """SQLite 默认不检查外键，需要在每个连接上显式开启。"""
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.close()
+
+
+# 外键动作（ON DELETE CASCADE / SET NULL）是数据库设计中的删除规则，
+# SQLite 只有开启外键检查后才会执行它们，MySQL 默认执行。
+if engine.dialect.name == "sqlite":
+    event.listen(engine.sync_engine, "connect", _enable_sqlite_foreign_keys)
 
 
 # 2. 创建会话工厂

@@ -104,9 +104,10 @@ async def get_user_roles_list(
 async def update_user(
     user_id: int,
     data: UserUpdate,
+    current_user: User = Depends(get_current_user),
     svc: UserService = Depends(get_user_service),
 ):
-    user = await svc.update_user(user_id, data)
+    user = await svc.update_user(user_id, data, current_user)
     return ResponseSchema(data=UserRead.model_validate(user))
 
 
@@ -114,7 +115,8 @@ async def update_user(
            dependencies=[Depends(require_permission("user:delete"))])
 async def delete_user(
     user_id: int,
+    current_user: User = Depends(get_current_user),
     svc: UserService = Depends(get_user_service),
 ):
-    user = await svc.delete_user(user_id)
+    user = await svc.delete_user(user_id, current_user)
     return ResponseSchema()
