@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { apiClient } from './api/client'
 import { USE_MOCK } from './config'
+import { rbacMockStore } from './mock/rbac'
 
 let codes: string[] = []
 let loaded = false
@@ -21,16 +22,31 @@ export function hasPermission(code: string): boolean {
   return matchPermission(codes, code)
 }
 
-/** 经 apiClient（带 token）拉取 /auth/permissions，结果存内存（V2 不做缓存） */
+/** 权限是否已加载完成（供 RouteGuard 区分「加载中」与「确实无权限」） */
+export function isPermissionLoaded(): boolean {
+  return loaded
+}
+
+function emit(): void {
+  listeners.forEach((l) => l())
+  listeners = []
+}
+
+/** 同步 setter：测试与 mock 登录态切换时使用（真实模式仅 loadPermissions 调用） */
+export function setPermissionCodes(next: string[]): void {
+  codes = [...next]
+  loaded = true
+  emit()
+}
+
+/**
+ * 经 apiClient（带 token）拉取 /auth/permissions，结果存内存（V2 不做缓存）。
+ * mock 模式：从 rbacMockStore 按「当前登录用户」解析有效权限码（含超管 -> ["*:*"]）。
+ */
 export function loadPermissions(): Promise<void> {
   if (USE_MOCK) {
-    // mock 演示模式：直接全量放行
-    if (!loaded) {
-      codes = ['*:*']
-      loaded = true
-      listeners.forEach((l) => l())
-      listeners = []
-    }
+    // mock 演示模式：按当前登录用户解析权限码，真实演示菜单/按钮/路由显隐
+    setPermissionCodes(rbacMockStore.currentPermissionCodes())
     return Promise.resolve()
   }
   if (loaded) return Promise.resolve()
@@ -39,12 +55,11 @@ export function loadPermissions(): Promise<void> {
       try {
         codes = await apiClient.get<string[]>('/auth/permissions')
       } catch {
-        // 拉取失败 → 空权限集（Review Focus #4 降级）
+        // 拉取失败 → 空权限集（fail-closed 降级）
         codes = []
       } finally {
         loaded = true
-        listeners.forEach((l) => l())
-        listeners = []
+        emit()
         loadingPromise = null
       }
     })()
@@ -68,11 +83,17 @@ function subscribe(listener: () => void): () => void {
 }
 
 function getSnapshot(): string {
-  return codes.join(',')
+  // 把 loaded 纳入快照：即使加载完成但权限集为空（拉取失败降级），也能触发订阅者重渲染
+  return `${loaded ? 1 : 0}:${codes.join(',')}`
 }
 
-/** 权限加载完成后自动重渲染；加载前返回空数组（fail-closed 隐藏） */
-export function usePermissions(): string[] {
+/** 订阅「权限码 + 是否已加载」；加载完成后自动重渲染（fail-closed：加载前 loaded=false） */
+export function usePermissionState(): { codes: string[]; loaded: boolean } {
   useSyncExternalStore(subscribe, getSnapshot)
-  return codes
+  return { codes, loaded }
+}
+
+/** 仅取权限码数组（加载前为空数组，fail-closed 隐藏） */
+export function usePermissions(): string[] {
+  return usePermissionState().codes
 }

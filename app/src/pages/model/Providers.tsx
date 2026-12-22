@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Plus, Trash2, Zap, Edit, Eye, EyeOff } from 'lucide-react';
 import { modelService } from '@/services/model';
 import type { ProviderRead } from '@/services/model';
 import Pagination from '@/components/Pagination';
+import { PermGate } from '@/components/PermGate';
 
 const PAGE_SIZE = 5;
 
@@ -28,9 +29,7 @@ export default function ModelProviders() {
   const [form, setForm] = useState({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' });
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
 
-  useEffect(() => { loadProviders(); }, [page]);
-
-  const loadProviders = async () => {
+  const loadProviders = useCallback(async () => {
     try {
       setLoading(true);
       const res = await modelService.getProviders({ page, page_size: PAGE_SIZE });
@@ -41,7 +40,9 @@ export default function ModelProviders() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page]);
+
+  useEffect(() => { loadProviders(); }, [loadProviders]);
 
   const handleSubmit = async () => {
     try {
@@ -83,7 +84,7 @@ export default function ModelProviders() {
     try {
       await modelService.testProviderConnection(id);
       alert('连接测试成功');
-    } catch (error) {
+    } catch {
       alert('连接测试失败');
     } finally {
       setTestingId(null);
@@ -107,9 +108,11 @@ export default function ModelProviders() {
           <h1 className="text-3xl font-bold">供应商管理</h1>
           <p className="text-muted-foreground mt-1">配置和管理模型供应商</p>
         </div>
-        <Button onClick={() => { setEditingProvider(null); setForm({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' }); setFormOpen(true); }}>
-          <Plus className="mr-2 h-4 w-4" />添加供应商
-        </Button>
+        <PermGate code="provider:manage">
+          <Button onClick={() => { setEditingProvider(null); setForm({ name: '', type: 'openai', endpoint: '', api_key: '', description: '' }); setFormOpen(true); }}>
+            <Plus className="mr-2 h-4 w-4" />添加供应商
+          </Button>
+        </PermGate>
       </div>
 
       <Card>
@@ -139,15 +142,21 @@ export default function ModelProviders() {
                   <TableCell>{getStatusBadge(provider.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
-                        <Zap className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <PermGate code="provider:manage">
+                        <Button variant="ghost" size="sm" onClick={() => handleTest(provider.id)} disabled={testingId === provider.id}>
+                          <Zap className="h-4 w-4" />
+                        </Button>
+                      </PermGate>
+                      <PermGate code="provider:manage">
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(provider)}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </PermGate>
+                      <PermGate code="provider:manage">
+                        <Button variant="ghost" size="sm" onClick={() => { setProviderToDelete(provider.id); setDeleteDialogOpen(true); }}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </PermGate>
                     </div>
                   </TableCell>
                 </TableRow>

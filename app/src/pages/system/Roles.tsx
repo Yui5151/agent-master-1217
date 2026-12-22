@@ -13,37 +13,15 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import Pagination from '@/components/Pagination'
-import { USE_MOCK } from '@/services/config'
-import { apiSystemService } from '@/services/api/system'
-import type { BackendRole, BackendPermission } from '@/services/api/system'
-import { mockSystemService } from '@/services/mock/system'
-import type { Role } from '@/services/types/system'
+import { PermGate } from '@/components/PermGate'
+import { rbacService } from '@/services/rbac'
+import type { RbacRole, RbacPermission } from '@/services/types/rbac'
 
 const PAGE_SIZE = 5
 
-interface RoleRow {
-  id: string | number
-  code: string
-  name: string
-  description: string | null
-  permissions: BackendPermission[]
-  userCount?: number
-}
-
-function toRow(r: BackendRole): RoleRow {
-  return { id: r.id, code: r.code, name: r.name, description: r.description, permissions: r.permissions }
-}
-function toRowMock(r: Role): RoleRow {
-  const mr = r as unknown as { name: string; displayName?: string; permissions: string[]; userCount?: number }
-  return {
-    id: r.id, code: mr.name, name: mr.displayName || mr.name,
-    description: r.description || null, permissions: [], userCount: mr.userCount,
-  }
-}
-
 // ---- 创建/编辑角色弹窗 ----
 function RoleFormDialog({ open, role, onClose, onSaved }: {
-  open: boolean; role?: RoleRow | null; onClose: () => void; onSaved: () => void
+  open: boolean; role?: RbacRole | null; onClose: () => void; onSaved: () => void
 }) {
   const [form, setForm] = useState({ code: '', name: '', description: '' })
   const [loading, setLoading] = useState(false)
@@ -51,7 +29,7 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
 
   useEffect(() => {
     if (open) {
-      setForm({ code: role ? String(role.code) : '', name: role?.name || '', description: role?.description || '' })
+      setForm({ code: role ? role.code : '', name: role?.name || '', description: role?.description || '' })
       setError('')
     }
   }, [open, role])
@@ -61,12 +39,10 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
     if (!form.code || !form.name) { setError('请填写角色编码和名称'); return }
     setLoading(true); setError('')
     try {
-      if (USE_MOCK) {
-        if (role) await mockSystemService.updateRole(String(role.id), { name: form.name, description: form.description } as Role)
-        else await mockSystemService.createRole({ name: form.code, displayName: form.name, description: form.description } as Role)
+      if (role) {
+        await rbacService.updateRole(role.id, { name: form.name, description: form.description || undefined })
       } else {
-        if (role) await apiSystemService.updateRole(role.id as number, { name: form.name, description: form.description || undefined })
-        else await apiSystemService.createRole({ code: form.code, name: form.name, description: form.description || undefined })
+        await rbacService.createRole({ code: form.code, name: form.name, description: form.description || undefined })
       }
       onSaved(); onClose()
     } catch (err: unknown) {
@@ -108,18 +84,18 @@ function RoleFormDialog({ open, role, onClose, onSaved }: {
   )
 }
 
-// ---- 分配权限弹窗（仅真实后端） ----
+// ---- 分配权限弹窗 ----
 function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
-  open: boolean; role: RoleRow | null; onClose: () => void; onSaved: () => void
+  open: boolean; role: RbacRole | null; onClose: () => void; onSaved: () => void
 }) {
-  const [allPerms, setAllPerms] = useState<BackendPermission[]>([])
+  const [allPerms, setAllPerms] = useState<RbacPermission[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (!open || !role) return
-    apiSystemService.getPermissions().then(setAllPerms)
-    setSelectedIds(role.permissions.map(p => p.id))
+    rbacService.getPermissions().then(setAllPerms)
+    setSelectedIds(role.permission_ids)
   }, [open, role])
 
   const toggle = (id: number) =>
@@ -128,17 +104,17 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
   const handleSave = async () => {
     if (!role) return
     setLoading(true)
-    try { await apiSystemService.assignRolePermissions(role.id as number, selectedIds); onSaved(); onClose() }
+    try { await rbacService.assignRolePermissions(role.id, selectedIds); onSaved(); onClose() }
     finally { setLoading(false) }
   }
 
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <Card className="w-full max-w-sm shadow-2xl">
+      <Card className="w-full max-w-md shadow-2xl">
         <CardHeader><CardTitle>分配权限 — {role?.name}</CardTitle></CardHeader>
         <CardContent>
-          <div className="space-y-2 max-h-72 overflow-y-auto mb-4">
+          <div className="space-y-2 max-h-80 overflow-y-auto mb-4">
             {allPerms.length === 0 && <p className="text-sm text-muted-foreground">暂无权限数据</p>}
             {allPerms.map(p => (
               <label key={p.id} className="flex items-center gap-2 cursor-pointer">
@@ -160,31 +136,25 @@ function AssignPermissionsDialog({ open, role, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemRoles() {
-  const [roles, setRoles] = useState<RoleRow[]>([])
+  const [roles, setRoles] = useState<RbacRole[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
   const [formOpen, setFormOpen] = useState(false)
-  const [editRole, setEditRole] = useState<RoleRow | null>(null)
+  const [editRole, setEditRole] = useState<RbacRole | null>(null)
   const [assignOpen, setAssignOpen] = useState(false)
-  const [assignRole, setAssignRole] = useState<RoleRow | null>(null)
+  const [assignRole, setAssignRole] = useState<RbacRole | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<RoleRow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<RbacRole | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      if (USE_MOCK) {
-        const res = await mockSystemService.getRolesPaged({ page, pageSize: PAGE_SIZE, keyword: search || undefined })
-        setRoles((res.data as Role[]).map(toRowMock))
-        setTotal(res.total)
-      } else {
-        const res = await apiSystemService.searchRoles({ page, page_size: PAGE_SIZE, keyword: search || undefined })
-        setRoles(res.items.map(toRow))
-        setTotal(res.total)
-      }
+      const res = await rbacService.getRolesPaged({ page, page_size: PAGE_SIZE, keyword: search || undefined })
+      setRoles(res.items)
+      setTotal(res.total)
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
   }, [page, search])
@@ -196,8 +166,7 @@ export default function SystemRoles() {
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
-      if (USE_MOCK) await mockSystemService.deleteRole(String(deleteTarget.id))
-      else await apiSystemService.deleteRole(deleteTarget.id as number)
+      await rbacService.deleteRole(deleteTarget.id)
       load()
     } catch (err) { console.error(err) }
     finally { setDeleteOpen(false); setDeleteTarget(null) }
@@ -210,9 +179,11 @@ export default function SystemRoles() {
           <h1 className="text-3xl font-bold">角色管理</h1>
           <p className="text-muted-foreground mt-1">管理系统角色和权限分配</p>
         </div>
-        <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />创建角色
-        </Button>
+        <PermGate code="role:create">
+          <Button onClick={() => { setEditRole(null); setFormOpen(true) }}>
+            <Plus className="h-4 w-4 mr-2" />创建角色
+          </Button>
+        </PermGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
@@ -223,7 +194,7 @@ export default function SystemRoles() {
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">当前页权限总数</CardTitle></CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roles.reduce((s, r) => s + r.permissions.length, 0)}</div>
+            <div className="text-2xl font-bold">{roles.reduce((s, r) => s + r.permission_ids.length, 0)}</div>
           </CardContent>
         </Card>
       </div>
@@ -245,7 +216,7 @@ export default function SystemRoles() {
                 <TableHead>名称</TableHead>
                 <TableHead>描述</TableHead>
                 <TableHead className="w-20">权限数</TableHead>
-                <TableHead className="w-36">操作</TableHead>
+                <TableHead className="w-48">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -259,23 +230,27 @@ export default function SystemRoles() {
                   <TableCell><Badge variant="outline">{r.code}</Badge></TableCell>
                   <TableCell className="font-medium">{r.name}</TableCell>
                   <TableCell className="text-muted-foreground text-sm">{r.description || '-'}</TableCell>
-                  <TableCell>{r.permissions.length}</TableCell>
+                  <TableCell>{r.permission_ids.length}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditRole(r); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      {!USE_MOCK && (
+                      <PermGate code="role:update">
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditRole(r); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </PermGate>
+                      <PermGate code="role:assign">
                         <Button variant="ghost" size="sm" title="分配权限"
                           onClick={() => { setAssignRole(r); setAssignOpen(true) }}>
                           分配权限
                         </Button>
-                      )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      </PermGate>
+                      <PermGate code="role:delete">
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(r); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </PermGate>
                     </div>
                   </TableCell>
                 </TableRow>

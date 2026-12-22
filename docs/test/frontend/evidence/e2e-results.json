@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-22T01:52:09.158Z",
+  "base": "http://localhost:5174",
+  "total": 15,
+  "passed": 15,
+  "results": [
+    {
+      "step": "admin 登录后进入工作台",
+      "ok": true,
+      "detail": "http://localhost:5174/"
+    },
+    {
+      "step": "admin 可访问 /system/users",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "admin 可访问 /system/roles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "admin 可访问 /system/permissions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "operator 直接访问 /system/users → 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "operator 可访问 /agents",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "operator 在 /agents 可见「新建Agent」",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 可访问 /agents（列表可见）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 在 /agents 看不到「新建Agent」（无 agent:manage）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 可访问 /system/users（持 user:list）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 看不到「添加用户」（无 user:create）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "侧边栏展示当前登录用户 viewer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 直接访问 /agents/create → 403（路由级门禁）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 可访问 /models/providers（持 provider:list）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 看不到「添加供应商」（无 provider:manage）",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

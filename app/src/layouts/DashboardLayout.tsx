@@ -33,6 +33,19 @@ export default function DashboardLayout() {
   const [systemMenuOpen, setSystemMenuOpen] = useState(false)
   const owned = usePermissions()
 
+  // 当前登录用户展示信息（登录时写入 localStorage.user；缺失时回退占位）
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null') as { username?: string; email?: string } | null
+    } catch {
+      return null
+    }
+  })()
+  const displayName = currentUser?.username || '管理员'
+  const displayEmail = currentUser?.email || 'admin@example.com'
+  const avatarSeed = currentUser?.username || 'admin'
+  const avatarFallback = (currentUser?.username?.[0] || '管').toUpperCase()
+
   // 已登录用户刷新页面时，token 仍在 localStorage，重新拉取权限码
   useEffect(() => { void loadPermissions() }, [])
 
@@ -200,14 +213,14 @@ export default function DashboardLayout() {
             <DropdownMenuTrigger asChild>
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-100 cursor-pointer transition-all">
                 <Avatar className="h-9 w-9 border-2 border-gray-200">
-                  <AvatarImage src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" />
+                  <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`} />
                   <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
-                    管
+                    {avatarFallback}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm font-medium text-gray-900 truncate">管理员</div>
-                  <div className="text-xs text-gray-500 truncate">admin@example.com</div>
+                  <div className="text-sm font-medium text-gray-900 truncate">{displayName}</div>
+                  <div className="text-xs text-gray-500 truncate">{displayEmail}</div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
               </div>

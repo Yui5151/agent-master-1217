@@ -3,7 +3,6 @@ import { Search, Plus, Edit, Trash2, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -13,32 +12,34 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import Pagination from '@/components/Pagination'
-import { USE_MOCK } from '@/services/config'
-import { apiSystemService } from '@/services/api/system'
-import type { BackendPermission } from '@/services/api/system'
-import { mockSystemService } from '@/services/mock/system'
+import { PermGate } from '@/components/PermGate'
+import { rbacService } from '@/services/rbac'
+import type { RbacPermission } from '@/services/types/rbac'
 
 const PAGE_SIZE = 5
 
-// 从 code 推断模块标签，如 agent:read → agent
+// 从 code 推断模块标签，如 agent:manage → agent（覆盖 RBAC 全部模块，含用户侧管理模块）
+const MODULE_LABELS: Record<string, string> = {
+  user: '用户', role: '角色', permission: '权限',
+  agent: 'Agent', model: '模型', provider: '供应商', prompt: 'Prompt',
+  knowledge: '知识库', tool: '工具', '*': '全量',
+}
 function getModuleTag(code: string) {
   const module = code.split(':')[0] || code
-  const labels: Record<string, string> = {
-    agent: 'Agent', model: '模型', prompt: 'Prompt', knowledge: '知识库',
-    tool: '工具', conversation: '对话', analytics: '统计', system: '系统',
-  }
-  return labels[module] || module
+  return MODULE_LABELS[module] || module
 }
 
 const MODULE_COLORS: Record<string, string> = {
+  user: 'bg-red-100 text-red-700',
+  role: 'bg-amber-100 text-amber-700',
+  permission: 'bg-rose-100 text-rose-700',
   agent: 'bg-blue-100 text-blue-700',
   model: 'bg-purple-100 text-purple-700',
+  provider: 'bg-indigo-100 text-indigo-700',
   prompt: 'bg-yellow-100 text-yellow-700',
   knowledge: 'bg-green-100 text-green-700',
   tool: 'bg-orange-100 text-orange-700',
-  conversation: 'bg-pink-100 text-pink-700',
-  analytics: 'bg-cyan-100 text-cyan-700',
-  system: 'bg-red-100 text-red-700',
+  '*': 'bg-slate-200 text-slate-800',
 }
 
 function ModuleBadge({ code }: { code: string }) {
@@ -49,7 +50,7 @@ function ModuleBadge({ code }: { code: string }) {
 
 // ---- 创建/编辑权限弹窗 ----
 function PermissionFormDialog({ open, perm, onClose, onSaved }: {
-  open: boolean; perm?: BackendPermission | null; onClose: () => void; onSaved: () => void
+  open: boolean; perm?: RbacPermission | null; onClose: () => void; onSaved: () => void
 }) {
   const [form, setForm] = useState({ code: '', name: '', description: '' })
   const [loading, setLoading] = useState(false)
@@ -67,12 +68,10 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
     if (!form.code || !form.name) { setError('请填写权限编码和名称'); return }
     setLoading(true); setError('')
     try {
-      if (USE_MOCK) {
-        if (perm) await mockSystemService.updatePermission(String(perm.id), { name: form.name, description: form.description || undefined })
-        else await mockSystemService.createPermission({ code: form.code, name: form.name, description: form.description || undefined })
+      if (perm) {
+        await rbacService.updatePermission(perm.id, { name: form.name, description: form.description || undefined })
       } else {
-        if (perm) await apiSystemService.updatePermission(perm.id, { name: form.name, description: form.description || undefined })
-        else await apiSystemService.createPermission({ code: form.code, name: form.name, description: form.description || undefined })
+        await rbacService.createPermission({ code: form.code, name: form.name, description: form.description || undefined })
       }
       onSaved(); onClose()
     } catch (err: unknown) {
@@ -95,13 +94,13 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
             <div className="space-y-1">
               <Label>权限编码</Label>
               <Input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
-                placeholder="如: agent:read（模块:操作）" disabled={loading || !!perm} />
-              <p className="text-xs text-muted-foreground">格式建议：模块:操作，如 agent:read、model:create</p>
+                placeholder="如: agent:manage（模块:操作）" disabled={loading || !!perm} />
+              <p className="text-xs text-muted-foreground">格式建议：模块:操作，如 agent:manage、model:list</p>
             </div>
             <div className="space-y-1">
               <Label>权限名称</Label>
               <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                placeholder="如: Agent查看" disabled={loading} />
+                placeholder="如: Agent管理" disabled={loading} />
             </div>
             <div className="space-y-1">
               <Label>描述</Label>
@@ -122,48 +121,47 @@ function PermissionFormDialog({ open, perm, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemPermissions() {
-  const [perms, setPerms] = useState<BackendPermission[]>([])
+  const [perms, setPerms] = useState<RbacPermission[]>([])
   const [total, setTotal] = useState(0)
+  const [totalPerms, setTotalPerms] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
 
   const [formOpen, setFormOpen] = useState(false)
-  const [editPerm, setEditPerm] = useState<BackendPermission | null>(null)
+  const [editPerm, setEditPerm] = useState<RbacPermission | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<BackendPermission | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<RbacPermission | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      if (USE_MOCK) {
-        const res = await mockSystemService.getPermissionsPaged({ page, pageSize: PAGE_SIZE, keyword: search || undefined })
-        setPerms(res.data as BackendPermission[])
-        setTotal(res.total)
-      } else {
-        const res = await apiSystemService.searchPermissions({ page, page_size: PAGE_SIZE, keyword: search || undefined })
-        setPerms(res.items)
-        setTotal(res.total)
-      }
+      const res = await rbacService.getPermissionsPaged({ page, page_size: PAGE_SIZE, keyword: search || undefined })
+      setPerms(res.items)
+      setTotal(res.total)
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
   }, [page, search])
 
   useEffect(() => { load() }, [load])
 
+  // 全量权限总数（统计卡展示用；避免只统计当前分页造成误导）
+  useEffect(() => {
+    rbacService.getPermissions().then(list => setTotalPerms(list.length)).catch(() => setTotalPerms(0))
+  }, [])
+
   const handleSearch = (v: string) => { setSearch(v); setPage(1) }
 
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
-      if (USE_MOCK) await mockSystemService.deletePermission(String(deleteTarget.id))
-      else await apiSystemService.deletePermission(deleteTarget.id)
+      await rbacService.deletePermission(deleteTarget.id)
       load()
     } catch (err) { console.error(err) }
     finally { setDeleteOpen(false); setDeleteTarget(null) }
   }
 
-  // 统计各模块权限数
+  // 统计各模块权限数（按当前页展示，卡片明确标注「当前页」）
   const moduleStats = perms.reduce<Record<string, number>>((acc, p) => {
     const m = p.code.split(':')[0] || 'other'
     acc[m] = (acc[m] || 0) + 1
@@ -177,21 +175,23 @@ export default function SystemPermissions() {
           <h1 className="text-3xl font-bold">权限管理</h1>
           <p className="text-muted-foreground mt-1">管理系统权限项，分配给角色使用</p>
         </div>
-        <Button onClick={() => { setEditPerm(null); setFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />创建权限
-        </Button>
+        <PermGate code="permission:manage">
+          <Button onClick={() => { setEditPerm(null); setFormOpen(true) }}>
+            <Plus className="h-4 w-4 mr-2" />创建权限
+          </Button>
+        </PermGate>
       </div>
 
       {/* 统计卡片 */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2"><CardTitle className="text-sm font-medium">权限总数</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold">{total}</div></CardContent>
+          <CardContent><div className="text-2xl font-bold">{totalPerms}</div></CardContent>
         </Card>
         {Object.entries(moduleStats).slice(0, 3).map(([mod, count]) => (
           <Card key={mod}>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">{getModuleTag(mod + ':x')} 模块</CardTitle>
+              <CardTitle className="text-sm font-medium">{getModuleTag(mod + ':x')} 模块（当前页）</CardTitle>
             </CardHeader>
             <CardContent><div className="text-2xl font-bold">{count}</div></CardContent>
           </Card>
@@ -234,14 +234,18 @@ export default function SystemPermissions() {
                   <TableCell className="text-muted-foreground text-sm">{p.description || '-'}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="sm" title="编辑"
-                        onClick={() => { setEditPerm(p); setFormOpen(true) }}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      <PermGate code="permission:manage">
+                        <Button variant="ghost" size="sm" title="编辑"
+                          onClick={() => { setEditPerm(p); setFormOpen(true) }}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </PermGate>
+                      <PermGate code="permission:manage">
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(p); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </PermGate>
                     </div>
                   </TableCell>
                 </TableRow>

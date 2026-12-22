@@ -201,6 +201,29 @@ export default function Login() {
                 {loading ? '登录中...' : '登录'}
               </Button>
             </form>
+
+            {USE_MOCK && (
+              <div className="mt-4 rounded-md border border-dashed border-gray-200 bg-gray-50 p-3">
+                <p className="mb-2 text-xs font-medium text-gray-500">演示账号（Mock 模式，密码任意）</p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { username: 'admin', label: '超管·全部权限' },
+                    { username: 'operator', label: '运营·业务模块' },
+                    { username: 'viewer', label: '只读·仅查看' },
+                  ].map((acc) => (
+                    <button
+                      key={acc.username}
+                      type="button"
+                      onClick={() => { setUsername(acc.username); setPassword('123456') }}
+                      disabled={loading}
+                      className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 transition-colors hover:border-blue-400 hover:text-blue-600"
+                    >
+                      {acc.username} · {acc.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 

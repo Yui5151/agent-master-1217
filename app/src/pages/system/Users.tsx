@@ -13,27 +13,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import Pagination from '@/components/Pagination'
-import { USE_MOCK } from '@/services/config'
-import { apiSystemService } from '@/services/api/system'
-import type { BackendUser, BackendRole } from '@/services/api/system'
-import { mockSystemService } from '@/services/mock/system'
-import type { User } from '@/services/types/system'
+import { PermGate } from '@/components/PermGate'
+import { rbacService } from '@/services/rbac'
+import type { RbacUser, RbacRole } from '@/services/types/rbac'
 
 const PAGE_SIZE = 5
-
-interface UserRow {
-  id: string | number
-  username: string
-  email: string
-  isActive: boolean
-}
-
-function toRow(u: BackendUser): UserRow {
-  return { id: u.id, username: u.username, email: u.email, isActive: u.is_active }
-}
-function toRowMock(u: User): UserRow {
-  return { id: u.id, username: u.username, email: u.email, isActive: u.status === 'active' }
-}
 
 // ---- 创建用户弹窗 ----
 function CreateUserDialog({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
@@ -49,11 +33,7 @@ function CreateUserDialog({ open, onClose, onCreated }: { open: boolean; onClose
     if (!form.username || !form.email || !form.password) { setError('请填写所有字段'); return }
     setLoading(true); setError('')
     try {
-      if (USE_MOCK) {
-        await mockSystemService.createUser({ username: form.username, email: form.email } as User)
-      } else {
-        await apiSystemService.createUser(form)
-      }
+      await rbacService.createUser(form)
       onCreated(); onClose()
       setForm({ username: '', email: '', password: '' })
     } catch (err: unknown) {
@@ -87,18 +67,18 @@ function CreateUserDialog({ open, onClose, onCreated }: { open: boolean; onClose
   )
 }
 
-// ---- 分配角色弹窗（仅真实后端） ----
+// ---- 分配角色弹窗 ----
 function AssignRolesDialog({ open, userId, onClose, onSaved }: {
   open: boolean; userId: number | null; onClose: () => void; onSaved: () => void
 }) {
-  const [allRoles, setAllRoles] = useState<BackendRole[]>([])
+  const [allRoles, setAllRoles] = useState<RbacRole[]>([])
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     if (!open || !userId) return
-    apiSystemService.getRoles().then(setAllRoles)
-    apiSystemService.getUser(userId).then(u => setSelectedIds(u.roles.map(r => r.id)))
+    rbacService.getRoles().then(setAllRoles)
+    rbacService.getUser(userId).then(u => setSelectedIds(u.role_ids))
   }, [open, userId])
 
   const toggle = (id: number) =>
@@ -107,7 +87,7 @@ function AssignRolesDialog({ open, userId, onClose, onSaved }: {
   const handleSave = async () => {
     if (!userId) return
     setLoading(true)
-    try { await apiSystemService.assignUserRoles(userId, selectedIds); onSaved(); onClose() }
+    try { await rbacService.assignUserRoles(userId, selectedIds); onSaved(); onClose() }
     finally { setLoading(false) }
   }
 
@@ -138,7 +118,7 @@ function AssignRolesDialog({ open, userId, onClose, onSaved }: {
 
 // ---- 主页面 ----
 export default function SystemUsers() {
-  const [users, setUsers] = useState<UserRow[]>([])
+  const [users, setUsers] = useState<RbacUser[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -146,42 +126,34 @@ export default function SystemUsers() {
 
   const [createOpen, setCreateOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<RbacUser | null>(null)
   const [assignOpen, setAssignOpen] = useState(false)
   const [assignUserId, setAssignUserId] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      if (USE_MOCK) {
-        const res = await mockSystemService.getUsers({ page, pageSize: PAGE_SIZE, search: search || undefined })
-        setUsers((res.data as unknown as User[]).map(toRowMock))
-        setTotal((res as unknown as { total: number }).total)
-      } else {
-        const res = await apiSystemService.getUsers({ page, page_size: PAGE_SIZE, keyword: search || undefined })
-        setUsers(res.items.map(toRow))
-        setTotal(res.total)
-      }
+      const res = await rbacService.getUsers({ page, page_size: PAGE_SIZE, keyword: search || undefined })
+      setUsers(res.items)
+      setTotal(res.total)
     } catch (err) { console.error(err) }
     finally { setLoading(false) }
   }, [page, search])
 
   useEffect(() => { load() }, [load])
 
-  // 搜索时重置页码
   const handleSearch = (v: string) => { setSearch(v); setPage(1) }
 
   const handleDelete = async () => {
     if (!deleteTarget) return
     try {
-      if (USE_MOCK) await mockSystemService.deleteUser(String(deleteTarget.id))
-      else await apiSystemService.deleteUser(deleteTarget.id as number)
+      await rbacService.deleteUser(deleteTarget.id)
       load()
     } catch (err) { console.error(err) }
     finally { setDeleteOpen(false); setDeleteTarget(null) }
   }
 
-  const activeCount = users.filter(u => u.isActive).length
+  const activeCount = users.filter(u => u.is_active).length
 
   return (
     <div className="p-6 space-y-6">
@@ -190,9 +162,11 @@ export default function SystemUsers() {
           <h1 className="text-3xl font-bold">用户管理</h1>
           <p className="text-muted-foreground mt-1">管理系统用户账号</p>
         </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />添加用户
-        </Button>
+        <PermGate code="user:create">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" />添加用户
+          </Button>
+        </PermGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -240,22 +214,24 @@ export default function SystemUsers() {
                   <TableCell className="font-medium">{u.username}</TableCell>
                   <TableCell>{u.email}</TableCell>
                   <TableCell>
-                    <Badge variant={u.isActive ? 'default' : 'secondary'}>
-                      {u.isActive ? '活跃' : '停用'}
+                    <Badge variant={u.is_active ? 'default' : 'secondary'}>
+                      {u.is_active ? '活跃' : '停用'}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
-                      {!USE_MOCK && (
+                      <PermGate code="role:assign">
                         <Button variant="ghost" size="sm" title="分配角色"
-                          onClick={() => { setAssignUserId(u.id as number); setAssignOpen(true) }}>
+                          onClick={() => { setAssignUserId(u.id); setAssignOpen(true) }}>
                           <ShieldCheck className="h-4 w-4" />
                         </Button>
-                      )}
-                      <Button variant="ghost" size="sm" title="删除"
-                        onClick={() => { setDeleteTarget(u); setDeleteOpen(true) }}>
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
+                      </PermGate>
+                      <PermGate code="user:delete">
+                        <Button variant="ghost" size="sm" title="删除"
+                          onClick={() => { setDeleteTarget(u); setDeleteOpen(true) }}>
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </PermGate>
                     </div>
                   </TableCell>
                 </TableRow>
