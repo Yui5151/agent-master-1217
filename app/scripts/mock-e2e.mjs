@@ -75,6 +75,9 @@ async function run() {
       await page.goto(`${BASE}/agents`, { waitUntil: 'networkidle' })
       check('operator 可访问 /agents', (await page.locator('h2', { hasText: 'Agent管理' }).count()) > 0)
       check('operator 在 /agents 可见「新建Agent」', (await page.locator('text=新建Agent').count()) > 0)
+      // 详情页（只读路由）内的写操作按钮对 operator（持 agent:manage）可见
+      await page.goto(`${BASE}/agents/1`, { waitUntil: 'networkidle' })
+      check('operator 在 /agents/1 详情页可见「编辑」按钮', (await page.getByRole('button', { name: '编辑' }).count()) > 0)
       await ctx.close()
     }
 
@@ -102,6 +105,11 @@ async function run() {
       check('viewer 可访问 /models/providers（持 provider:list）', (await page.locator('h1', { hasText: '供应商管理' }).count()) > 0)
       check('viewer 看不到「添加供应商」（无 provider:manage）', (await page.locator('text=添加供应商').count()) === 0)
       await page.screenshot({ path: path.join(EVIDENCE, 'e2e-viewer-providers.png') })
+      // 详情页（只读路由 agent:list 可进）：viewer 能看到内容，但页内写操作按钮被 PermGate 隐藏
+      await page.goto(`${BASE}/agents/1`, { waitUntil: 'networkidle' })
+      check('viewer 可访问 /agents/1 详情（持 agent:list）', (await page.locator('text=客服助手').count()) > 0)
+      check('viewer 详情页看不到「编辑」（无 agent:manage）', (await page.getByRole('button', { name: '编辑' }).count()) === 0)
+      await page.screenshot({ path: path.join(EVIDENCE, 'e2e-viewer-agent-detail.png') })
       await ctx.close()
     }
   } finally {

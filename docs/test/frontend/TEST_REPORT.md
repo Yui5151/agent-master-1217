@@ -9,7 +9,7 @@
 | 项 | 结果 |
 |---|---|
 | Vitest 单元 / 组件测试 | **36 / 36 通过**（3 个测试文件，0 失败） |
-| Mock 端到端（真实 Edge） | **15 / 15 通过**（0 失败） |
+| Mock 端到端（真实 Edge） | **18 / 18 通过**（0 失败） |
 | ESLint（全部新增/改动文件） | **通过**（0 error / 0 warning） |
 | `tsc` 类型检查（本次改动文件，含 `vite.config.ts`） | **0 error** |
 | 生产打包 `vite build` | **成功**（约 1936 modules，~7.6s，产物 JS ~655kB） |
@@ -63,6 +63,9 @@
 | E2E-13 | viewer 直接输入 URL `/agents/create` → 403（路由级门禁，防绕过） | ✅ |
 | E2E-14 | viewer 访问 `/models/providers` 页面可见（`provider:list`） | ✅ |
 | E2E-15 | viewer 看不到「添加供应商」+ 行操作（无 `provider:manage`） | ✅ |
+| E2E-16 | operator 在 `/agents/1` 详情页可见「编辑」按钮（`agent:manage`） | ✅ |
+| E2E-17 | viewer 可访问 `/agents/1` 详情（持 `agent:list`，只读） | ✅ |
+| E2E-18 | viewer 详情页看不到「编辑」（无 `agent:manage`） | ✅ |
 
 **截图证据**（`docs/test/frontend/evidence/`）：
 
@@ -74,6 +77,7 @@
 | `e2e-viewer-agents.png` | viewer Agent 列表（无新建、无行操作按钮） |
 | `e2e-viewer-users.png` | viewer 用户管理（无「添加用户」）+ 底部身份 viewer |
 | `e2e-viewer-providers.png` | viewer 供应商管理（无「添加供应商」、空操作列） |
+| `e2e-viewer-agent-detail.png` | viewer Agent 详情（只读，无「编辑」/「启动」按钮） |
 | `e2e-results.json` | E2E 结构化结果（时间、通过数、逐条断言） |
 
 ## 5. 与后端一致性核对
@@ -98,7 +102,7 @@
 
 1. **仓库整体 `tsc -b` / `npm run build` 仍失败（历史技术债）**：`cd app && npm run build` = `tsc -b && vite build`，会在 `tsc -b` 步骤因 **约 180 处**与 RBAC 无关的类型错误而失败，集中在 `services/mock/data/system.ts`、`services/mock/system.ts`、`conversation/*`、`analytics/*`、`system/{Audit,ApiKeys,Alerts,Settings}.tsx` 等（`rbac-v2` 基线本身即如此，基线约 185 处，本次净减至约 180）。**本次改动/新增文件（含 `vite.config.ts`）均为 0 类型错误**，且生产打包 `vite build` 成功产出产物。是否整体修复该历史欠账超出「RBAC 授权功能」范围，建议单独立项。
 2. **真实后端模式未做端到端**：本机前端 `.env.local` 为 `VITE_USE_MOCK=false`，真实模式依赖后端 `uvicorn` + SQLite 种子数据。本次按任务要求以 **mock 测试**为准；真实模式的接口映射（`services/rbac.ts` → `apiSystemService`）已按后端路由权限码核对，但未连真实后端跑通端到端（后端 RBAC 已有独立 pytest 覆盖，见 `docs/implements/rbac/`）。
-3. **写操作按钮级门禁覆盖范围**：已覆盖系统 RBAC 三页、`model/Providers.tsx`、业务列表页。子页面内部（如 `agent/Detail`、`agent/Versions`、`prompt/Versions`、`knowledge/Detail`、`tool/Detail`）的编辑/回滚/上传/检索测试按钮尚未逐一包 `PermGate`——这些路由已由路由级 `RequirePermission` 拦截无权用户进入，页面内按钮的细粒度隐藏为后续增量项（已在 `docs/design/plans/README.md §6` 登记为既有缺口）。
+3. **写操作按钮级门禁覆盖范围**：已覆盖系统 RBAC 三页、`model/Providers.tsx`、业务列表页，**以及只读详情/版本/分段页内的写操作按钮**（`agent/Detail` 的编辑/启停、`agent/Versions` 与 `prompt/Versions` 的回滚、`knowledge/Detail` 的上传/检索测试/重试/删除/保存配置、`knowledge/Documents` 的上传/重试/删除、`knowledge/Segments` 的编辑/保存、`tool/Detail` 的编辑/执行测试，均包 `PermGate code="xxx:manage"`）。`conversation` 与 `analytics` 无管理型写操作码，未接门禁（后端亦无对应权限码）。剩余未接门禁者仅为无写操作的纯展示区域。
 4. **Mock 存储为内存态**：角色/权限的增删改在刷新后回到种子数据（仅「当前登录用户」持久化，用于演示身份）。这是 mock 演示的预期行为，非缺陷。
 
 ## 8. 复现命令

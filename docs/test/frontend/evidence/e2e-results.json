@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-22T01:52:09.158Z",
-  "base": "http://localhost:5174",
-  "total": 15,
-  "passed": 15,
+  "generatedAt": "2026-12-22T02:19:56.197Z",
+  "base": "http://localhost:5175",
+  "total": 18,
+  "passed": 18,
   "results": [
     {
       "step": "admin 登录后进入工作台",
       "ok": true,
-      "detail": "http://localhost:5174/"
+      "detail": "http://localhost:5175/"
     },
     {
       "step": "admin 可访问 /system/users",
@@ -36,6 +36,11 @@
     },
     {
       "step": "operator 在 /agents 可见「新建Agent」",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "operator 在 /agents/1 详情页可见「编辑」按钮",
       "ok": true,
       "detail": ""
     },
@@ -76,6 +81,16 @@
     },
     {
       "step": "viewer 看不到「添加供应商」（无 provider:manage）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 可访问 /agents/1 详情（持 agent:list）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "viewer 详情页看不到「编辑」（无 agent:manage）",
       "ok": true,
       "detail": ""
     }

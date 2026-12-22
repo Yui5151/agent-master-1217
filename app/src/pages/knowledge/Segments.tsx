@@ -10,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 import { knowledgeService } from '@/services/knowledge';
 import type { SegmentRead, DocumentRead } from '@/services/knowledge';
 import Pagination from '@/components/Pagination';
+import { PermGate } from '@/components/PermGate';
 
 const PAGE_SIZE = 5;
 
@@ -108,11 +109,15 @@ export default function KnowledgeSegments() {
                     <div className="flex gap-2">
                       {editingId === seg.id ? (
                         <>
-                          <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
+                          <PermGate code="knowledge:manage">
+                            <Button size="sm" onClick={() => handleSave(seg)}>保存</Button>
+                          </PermGate>
                           <Button variant="outline" size="sm" onClick={() => setEditingId(null)}>取消</Button>
                         </>
                       ) : (
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        <PermGate code="knowledge:manage">
+                          <Button variant="ghost" size="sm" onClick={() => handleEdit(seg)}>编辑</Button>
+                        </PermGate>
                       )}
                     </div>
                   </div>

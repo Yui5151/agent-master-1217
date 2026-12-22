@@ -113,6 +113,8 @@
 | E2E-12 | viewer 登录后侧边栏底部 | 展示当前用户 `viewer` |
 | E2E-13 | viewer 直接输入 URL `/agents/create` | 渲染 403（路由级门禁，防「看不到按钮却能进表单」的绕过） |
 | E2E-14/15 | viewer 访问 `/models/providers` | 页面可见（持 `provider:list`）+ 「添加供应商」/行操作不可见（无 `provider:manage`） |
+| E2E-16 | operator 访问 `/agents/1` 详情 | 可见「编辑」按钮（持 `agent:manage`） |
+| E2E-17/18 | viewer 访问 `/agents/1` 详情 | 页面可见（持 `agent:list`，只读）+ 「编辑」按钮不可见（无 `agent:manage`） |
 
 ## 5. 通过标准
 

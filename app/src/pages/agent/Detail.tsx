@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { agentService } from '@/services/agent';
 import type { AgentRead, AgentVersionRead } from '@/services/agent';
+import { PermGate } from '@/components/PermGate';
 
 export default function AgentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -74,16 +75,20 @@ export default function AgentDetail() {
           <Badge variant={statusVariants[agent.status] ?? 'outline'}>
             {statusLabels[agent.status] ?? agent.status}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
-            <Edit className="h-4 w-4 mr-2" />编辑
-          </Button>
-          <Button variant="outline" size="sm" onClick={handleToggleStatus}>
-            {agent.status === 'active' ? (
-              <><Pause className="h-4 w-4 mr-2" />停止</>
-            ) : (
-              <><Play className="h-4 w-4 mr-2" />启动</>
-            )}
-          </Button>
+          <PermGate code="agent:manage">
+            <Button variant="outline" size="sm" onClick={() => navigate(`/agents/${id}/edit`)}>
+              <Edit className="h-4 w-4 mr-2" />编辑
+            </Button>
+          </PermGate>
+          <PermGate code="agent:manage">
+            <Button variant="outline" size="sm" onClick={handleToggleStatus}>
+              {agent.status === 'active' ? (
+                <><Pause className="h-4 w-4 mr-2" />停止</>
+              ) : (
+                <><Play className="h-4 w-4 mr-2" />启动</>
+              )}
+            </Button>
+          </PermGate>
         </div>
       </div>
 
