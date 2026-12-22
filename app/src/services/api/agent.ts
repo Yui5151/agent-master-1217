@@ -7,7 +7,7 @@ export interface AgentRead {
   type: string;
   status: string;
   model_id: number | null;
-  config: Record<string, any> | null;
+  config: Record<string, unknown> | null;
   success_rate: number;
   call_count_7d: number;
   version: string;
@@ -20,7 +20,7 @@ export interface AgentVersionRead {
   id: number;
   agent_id: number;
   version: string;
-  config: Record<string, any> | null;
+  config: Record<string, unknown> | null;
   changelog: string | null;
   is_current: boolean;
   published_by: string | null;
@@ -43,11 +43,11 @@ export const apiAgentService = {
     return apiClient.get(`/agents/${id}`);
   },
 
-  async createAgent(data: { name: string; type: string; description?: string; model_id?: number; config?: Record<string, any> }): Promise<AgentRead> {
+  async createAgent(data: { name: string; type: string; description?: string; model_id?: number; config?: Record<string, unknown> }): Promise<AgentRead> {
     return apiClient.post('/agents', data);
   },
 
-  async updateAgent(id: number, data: Partial<{ name: string; description: string; type: string; model_id: number; config: Record<string, any> }>): Promise<AgentRead> {
+  async updateAgent(id: number, data: Partial<{ name: string; description: string; type: string; model_id: number; config: Record<string, unknown> }>): Promise<AgentRead> {
     return apiClient.put(`/agents/${id}`, data);
   },
 

@@ -28,7 +28,7 @@ export default function ModelTest() {
     toolResult?: {
       toolCallId: string;
       functionName: string;
-      result: any;
+      result: unknown;
     };
   }>>([]);
   const [input, setInput] = useState('');

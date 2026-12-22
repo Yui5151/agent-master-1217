@@ -33,7 +33,7 @@ export default function ToolCreate() {
         description: formData.description,
         parameters: {
           type: 'object',
-          properties: formData.parameters.reduce((acc, p) => { acc[p.name] = { type: p.type, description: p.description }; return acc; }, {} as Record<string, any>),
+          properties: formData.parameters.reduce((acc, p) => { acc[p.name] = { type: p.type, description: p.description }; return acc; }, {} as Record<string, unknown>),
           required: formData.parameters.filter((p) => p.required).map((p) => p.name),
         },
       };

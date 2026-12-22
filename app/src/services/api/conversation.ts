@@ -3,7 +3,7 @@ import type { Conversation, ConversationTurn, TraceStep } from '../types/convers
 import type { PaginatedResponse } from '../types/common';
 
 export const apiConversationService = {
-  async getConversations(params?: any): Promise<PaginatedResponse<Conversation>> {
+  async getConversations(params?: Record<string, unknown>): Promise<PaginatedResponse<Conversation>> {
     return apiClient.get('/conversations', { params });
   },
 

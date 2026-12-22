@@ -41,24 +41,29 @@ export default function AgentCreate() {
   const loadAgent = async () => {
     try {
       const agent: AgentRead = await agentService.getAgent(Number(id));
+      const cfg = (agent.config ?? {}) as Partial<{
+        temperature: number; max_tokens: number; top_p: number; system_prompt: string;
+        rag_enabled: boolean; retrieval_strategy: string; top_k: number; similarity_threshold: number;
+        tools_enabled: boolean; welcome_message: string; max_turns: number; timeout: number;
+      }>;
       setFormData({
         name: agent.name,
         description: agent.description ?? '',
         type: agent.type,
         model_id: agent.model_id ?? undefined,
         config: {
-          temperature: agent.config?.temperature ?? 0.7,
-          max_tokens: agent.config?.max_tokens ?? 4096,
-          top_p: agent.config?.top_p ?? 1.0,
-          system_prompt: agent.config?.system_prompt ?? '',
-          rag_enabled: agent.config?.rag_enabled ?? false,
-          retrieval_strategy: agent.config?.retrieval_strategy ?? 'hybrid',
-          top_k: agent.config?.top_k ?? 5,
-          similarity_threshold: agent.config?.similarity_threshold ?? 0.7,
-          tools_enabled: agent.config?.tools_enabled ?? false,
-          welcome_message: agent.config?.welcome_message ?? '',
-          max_turns: agent.config?.max_turns ?? 20,
-          timeout: agent.config?.timeout ?? 30,
+          temperature: cfg.temperature ?? 0.7,
+          max_tokens: cfg.max_tokens ?? 4096,
+          top_p: cfg.top_p ?? 1.0,
+          system_prompt: cfg.system_prompt ?? '',
+          rag_enabled: cfg.rag_enabled ?? false,
+          retrieval_strategy: cfg.retrieval_strategy ?? 'hybrid',
+          top_k: cfg.top_k ?? 5,
+          similarity_threshold: cfg.similarity_threshold ?? 0.7,
+          tools_enabled: cfg.tools_enabled ?? false,
+          welcome_message: cfg.welcome_message ?? '',
+          max_turns: cfg.max_turns ?? 20,
+          timeout: cfg.timeout ?? 30,
         },
       });
     } catch (error) {

@@ -46,7 +46,7 @@ export default function SystemApiKeys() {
   const loadApiKeys = async () => {
     try {
       setLoading(true);
-      const params: any = { pageSize: 20 };
+      const params: Record<string, unknown> = { pageSize: 20 };
       if (status !== 'all') params.status = status;
       
       const response = await systemService.getApiKeys(params);

@@ -36,7 +36,7 @@ export default function SystemAudit() {
   const loadLogs = async () => {
     try {
       setLoading(true);
-      const params: any = { pageSize: 50 };
+      const params: Record<string, unknown> = { pageSize: 50 };
       if (action !== 'all') params.action = action;
       
       const response = await systemService.getAuditLogs(params);

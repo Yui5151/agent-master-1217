@@ -11,17 +11,18 @@ import type { SystemSettings } from '@/services/types/system';
 export default function SystemSettings() {
   const [settings, setSettings] = useState<SystemSettings | null>(null);
 
-  const loadSettings = async () => {
-    try {
-      const data = await systemService.getSettings();
-      setSettings(data);
-    } catch (error) {
-      console.error('加载设置失败:', error);
-    }
-  };
 
   useEffect(() => {
-    loadSettings();
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await systemService.getSettings();
+        if (!cancelled) setSettings(data);
+      } catch (error) {
+        console.error('加载设置失败:', error);
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const handleSave = async () => {

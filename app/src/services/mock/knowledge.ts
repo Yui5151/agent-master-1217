@@ -47,7 +47,7 @@ export const mockKnowledgeService = {
     return { ...kb };
   },
 
-  async createKnowledgeBase(data: any): Promise<KnowledgeBaseRead> {
+  async createKnowledgeBase(data: Omit<KnowledgeBaseRead, 'id' | 'status' | 'document_count' | 'segment_count' | 'created_by' | 'created_at' | 'updated_at'>): Promise<KnowledgeBaseRead> {
     await delay(400);
     const newKb: KnowledgeBaseRead = {
       id: mockKBs.length + 1,
@@ -71,7 +71,7 @@ export const mockKnowledgeService = {
     return newKb;
   },
 
-  async updateKnowledgeBase(id: number, data: any): Promise<KnowledgeBaseRead> {
+  async updateKnowledgeBase(id: number, data: Partial<KnowledgeBaseRead>): Promise<KnowledgeBaseRead> {
     await delay(300);
     const idx = mockKBs.findIndex(k => k.id === id);
     if (idx === -1) throw new Error('知识库不存在');
@@ -160,7 +160,7 @@ export const mockKnowledgeService = {
     return { items: filtered.slice(start, start + page_size), total: filtered.length, page, page_size };
   },
 
-  async updateSegment(kbId: number, segId: number, data: any): Promise<SegmentRead> {
+  async updateSegment(kbId: number, segId: number, data: Partial<SegmentRead>): Promise<SegmentRead> {
     await delay(300);
     const idx = mockSegments.findIndex(s => s.id === segId && s.knowledge_base_id === kbId);
     if (idx === -1) throw new Error('分段不存在');

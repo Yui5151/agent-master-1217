@@ -21,7 +21,16 @@ export default function SystemAlerts() {
   };
 
   useEffect(() => {
-    loadAlerts();
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await systemService.getSystemAlerts();
+        if (!cancelled) setAlerts(data);
+      } catch (error) {
+        console.error('加载告警失败:', error);
+      }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const handleAcknowledge = async (id: string) => {

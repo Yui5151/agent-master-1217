@@ -35,7 +35,7 @@ export default function ConversationList() {
   const loadConversations = async () => {
     try {
       setLoading(true);
-      const params: any = { pageSize: 20 };
+      const params: Record<string, unknown> = { pageSize: 20 };
       if (search) params.search = search;
       if (status !== 'all') params.status = status;
       
