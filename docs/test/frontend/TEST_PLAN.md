@@ -35,7 +35,7 @@
 | 账号 | 身份 | 有效权限（摘要） | 预期可见范围 |
 |---|---|---|---|
 | `admin` | 超管（`is_superuser`） | `*:*` | 全部菜单、系统管理增删改、授权 |
-| `operator` | 运营 | `agent/model/provider/prompt/knowledge/tool` 的 list/manage | 业务模块全功能；系统管理 RBAC 页 403 |
+| `operator` | 运营 | agent / knowledge / tool 的 `list`+`manage`；model / prompt / provider 仅 `list` | Agent、知识库、工具全功能；model/prompt/provider 写操作无权限；系统管理 RBAC 页 403 |
 | `viewer` | 只读 | 9 个 `:list` 码 | 各列表可看；写操作按钮、系统管理写操作全部隐藏 |
 | `zhangsan` | 停用账号 | — | 登录报「用户已被禁用」 |
 

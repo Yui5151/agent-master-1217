@@ -79,7 +79,7 @@
 ## 5. 与后端一致性核对
 
 - D2 匹配规则与后端 `src/modules/permission/guard.py::permission_granted` 逐条一致（精确 / `module:*` / `*:*`；同模块不同操作互不包含）。前端 `matchPermission` 与 `rbacMockStore` 的解析逻辑镜像后端 `effective_permission_codes`（多角色并集）+ 超管 `*:*`（D3 绕过）。
-- 权限码表与内置角色矩阵与后端 `init_data.py:PERM_DEFS` / `ROLE_PERM_MATRIX`（PRD V2 §5.1/§5.2）一致：共 24 行；viewer 9 个 `:list`；operator 持业务模块 list/manage、不含 user/role/permission 管理。
+- 权限码表与内置角色矩阵与后端 `init_data.py:PERM_DEFS` / `ROLE_PERM_MATRIX`（PRD V2 §5.1/§5.2）一致：共 24 行；viewer 9 个 `:list`；operator 持 agent/knowledge/tool 的 `list`+`manage`、model/prompt/provider 仅 `list`，不含 user/role/permission 管理。
 - 后端路由权限码核对：`/users` 增删改 + `/users/search` 分别 gated `user:create / user:delete / user:update / user:list`；`/users/{id}/roles` gated `role:assign`；`/roles` CRUD gated `role:list/create/update/delete`，`/roles/{id}/permissions` gated `role:assign`；`/permissions` gated `permission:list / permission:manage`。前端按钮/路由所绑权限码与之对应（业务创建/编辑页 gated `xxx:manage`）。
 
 ## 6. 本次实现与修复的要点
