@@ -1,24 +1,30 @@
+// 系统管理类型。注意：本文件同时服务两类消费者——
+// ① 新 RBAC 页面（已改用 services/rbac.ts 与 types/rbac.ts）；
+// ② 既有系统管理页面（用户「旧」列表 / API Key / 审计 / 告警 / 系统配置）与 legacy mock 数据。
+// 下方 User/Role/ApiKey/AuditLog/SystemSettings 的形态以②的实际字段（页面读取 + mock 数据）为准。
+
 export interface User {
   id: string
   username: string
-  name: string
   email: string
+  name: string
   avatar?: string
-  roleId: string
-  roleName: string
-  status: 'active' | 'disabled'
-  lastLoginAt: string
+  role: string
+  status: 'active' | 'inactive' | 'disabled'
+  department: string
+  lastLoginAt?: string
   createdAt: string
-  updatedAt: string
+  updatedAt?: string
 }
 
 export interface Role {
   id: string
   name: string
+  displayName: string
   description: string
-  permissions: Permission[]
+  permissions: string[]
   userCount: number
-  isSystem: boolean
+  isSystem?: boolean
   createdAt: string
   updatedAt: string
 }
@@ -32,11 +38,12 @@ export interface ApiKey {
   id: string
   name: string
   key: string
-  permissions: 'all' | 'readonly' | 'agent_only'
+  permissions: string[]
   status: 'active' | 'disabled' | 'expired'
   rateLimit: number
-  callCount: number
-  lastUsedAt: string
+  usageCount: number
+  lastUsedAt?: string
+  expiresAt?: string
   createdBy: string
   createdAt: string
 }
@@ -44,14 +51,19 @@ export interface ApiKey {
 export interface AuditLog {
   id: string
   userId: string
-  username: string
-  action: 'create' | 'update' | 'delete' | 'publish' | 'login' | 'logout' | 'config' | 'upload'
-  module: 'agent' | 'model' | 'prompt' | 'knowledge' | 'tool' | 'system' | 'user'
-  targetId?: string
-  targetName?: string
-  detail: string
-  ipAddress: string
-  createdAt: string
+  userName: string
+  action: string
+  resource: string
+  resourceName: string
+  detail?: string
+  details: Record<string, unknown>
+  ipAddress?: string
+  ip: string
+  userAgent: string
+  status: 'success' | 'failed'
+  module?: string
+  timestamp: string
+  createdAt?: string
 }
 
 export interface AlertRule {
@@ -107,4 +119,11 @@ export interface SystemSettings {
   smtpServer: string
   smtpPort: number
   senderEmail: string
+  // legacy mock 额外分组的可选字段（页面当前未直接读取，保留以兼容 mock 数据）
+  basic?: Record<string, unknown>
+  security?: Record<string, unknown>
+  notification?: Record<string, unknown>
+  storage?: Record<string, unknown>
+  model?: Record<string, unknown>
+  rateLimit?: Record<string, unknown>
 }

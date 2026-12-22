@@ -52,7 +52,7 @@ export const mockPromptService = {
     if (idx !== -1) mockPrompts.splice(idx, 1);
   },
 
-  async publishPrompt(id: number, changelog?: string): Promise<PromptRead> {
+  async publishPrompt(id: number, _changelog?: string): Promise<PromptRead> {
     await delay(400);
     const prompt = mockPrompts.find(p => p.id === id);
     if (!prompt) throw new Error('Prompt not found');

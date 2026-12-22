@@ -22,6 +22,14 @@ export interface PaginatedResponse<T> {
   }
 }
 
+/** 旧版系统管理页面使用的分页形态（data 直接是数组） */
+export interface PageData<T> {
+  data: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export interface PaginationParams {
   page?: number
   pageSize?: number

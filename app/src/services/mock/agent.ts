@@ -68,7 +68,7 @@ export const mockAgentService = {
     return agent;
   },
 
-  async publishAgent(id: number, changelog?: string): Promise<AgentRead> {
+  async publishAgent(id: number, _changelog?: string): Promise<AgentRead> {
     await delay(400);
     const agent = mockAgents.find(a => a.id === id);
     if (!agent) throw new Error('Agent not found');

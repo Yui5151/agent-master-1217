@@ -47,7 +47,7 @@ class ApiClient {
     return json.data !== undefined ? json.data : json
   }
 
-  async get<T>(path: string, options?: { params?: Record<string, unknown> }): Promise<T> {
+  async get<T>(path: string, options?: { params?: Record<string, unknown>; responseType?: 'json' | 'blob' }): Promise<T> {
     const url = new URL(`${this.baseUrl}${path}`)
     if (options?.params) {
       Object.entries(options.params).forEach(([key, value]) => {
@@ -57,6 +57,15 @@ class ApiClient {
       })
     }
     const res = await fetch(url.toString(), { headers: this.getHeaders() })
+    if (options?.responseType === 'blob') {
+      if (res.status === 401) {
+        tokenStorage.remove()
+        window.location.href = '/login'
+        throw new Error('Unauthorized')
+      }
+      if (!res.ok) throw new Error(`API Error: ${res.status}`)
+      return (await res.blob()) as T
+    }
     return this.handleResponse<T>(res)
   }
 

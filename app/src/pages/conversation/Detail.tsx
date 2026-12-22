@@ -4,7 +4,6 @@ import { ArrowLeft, Download, User, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { conversationService } from '@/services/conversation';
 import type { Conversation, ConversationTurn, TraceStep } from '@/services/types/conversation';
 
@@ -219,12 +218,12 @@ export default function ConversationDetail() {
                       )}
                       {step.type === 'retrieval' && step.metadata && (
                         <div className="text-xs text-muted-foreground">
-                          知识库: {step.metadata.knowledgeBaseId} | Top K: {step.metadata.topK}
+                          知识库: {String(step.metadata.knowledgeBaseId)} | Top K: {String(step.metadata.topK)}
                         </div>
                       )}
                       {step.type === 'tool' && step.metadata && (
                         <div className="text-xs text-muted-foreground">
-                          工具: {step.metadata.toolName}
+                          工具: {String(step.metadata.toolName)}
                         </div>
                       )}
                       {step.status === 'success' ? (

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Download, Filter } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +46,7 @@ export default function SystemAudit() {
         filtered = filtered.filter(
           (log) =>
             log.userName.toLowerCase().includes(search.toLowerCase()) ||
-            log.detail.toLowerCase().includes(search.toLowerCase())
+            (log.detail ?? '').toLowerCase().includes(search.toLowerCase())
         );
       }
       
@@ -255,10 +255,10 @@ export default function SystemAudit() {
                     </TableCell>
                     <TableCell className="font-medium">{log.userName}</TableCell>
                     <TableCell>{getActionBadge(log.action)}</TableCell>
-                    <TableCell>{getModuleBadge(log.module)}</TableCell>
+                    <TableCell>{getModuleBadge(log.module ?? '-')}</TableCell>
                     <TableCell className="text-sm">{log.resourceName || '-'}</TableCell>
-                    <TableCell className="text-sm max-w-xs truncate">{log.detail}</TableCell>
-                    <TableCell className="text-sm font-mono">{log.ipAddress}</TableCell>
+                    <TableCell className="text-sm max-w-xs truncate">{log.detail ?? '-'}</TableCell>
+                    <TableCell className="text-sm font-mono">{log.ipAddress ?? log.ip ?? '-'}</TableCell>
                     <TableCell>
                       <Badge variant={log.status === 'success' ? 'default' : 'destructive'}>
                         {log.status === 'success' ? '成功' : '失败'}

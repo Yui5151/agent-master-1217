@@ -1,4 +1,5 @@
-import type { Conversation, ConversationTurn, TraceStep, PaginatedResponse } from '../types/common';
+import type { Conversation, ConversationTurn, TraceStep } from '../types/conversation';
+import type { PaginatedResponse } from '../types/common';
 import { mockConversations, mockConversationTurns, mockTraceSteps } from './data/conversations';
 
 export const mockConversationService = {
@@ -42,10 +43,15 @@ export const mockConversationService = {
     const end = start + pageSize;
 
     return {
-      data: filtered.slice(start, end),
-      total: filtered.length,
-      page,
-      pageSize,
+      code: 0,
+      message: 'success',
+      data: {
+        items: filtered.slice(start, end),
+        total: filtered.length,
+        page,
+        pageSize,
+        totalPages: Math.ceil(filtered.length / pageSize) || 1,
+      },
     };
   },
 
@@ -82,7 +88,7 @@ export const mockConversationService = {
       text += `用户: ${conversation.userName}\n`;
       text += `开始时间: ${conversation.startedAt}\n\n`;
       
-      turns.forEach((turn, index) => {
+      turns.forEach((turn) => {
         text += `[${turn.role === 'user' ? '用户' : 'AI'}]: ${turn.content}\n\n`;
       });
       

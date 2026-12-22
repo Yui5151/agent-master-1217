@@ -1,4 +1,6 @@
 import { apiClient } from './client'
+import type { ApiKey, AuditLog, SystemAlert, SystemSettings } from '../types/system'
+import type { PageData } from '../types/common'
 
 // ---- 后端真实类型 ----
 export interface BackendUser {
@@ -108,5 +110,34 @@ export const apiSystemService = {
 
   async deletePermission(id: number): Promise<void> {
     return apiClient.delete(`/permissions/${id}`)
+  },
+
+  // ---- 以下为既有系统管理页面（API Key / 审计 / 告警 / 系统配置）沿用的方法签名，供 systemService 联合类型可调用 ----
+  async getApiKeys(params?: { page?: number; pageSize?: number; status?: string }): Promise<PageData<ApiKey>> {
+    return apiClient.get('/api-keys', { params: params as Record<string, unknown> })
+  },
+  async createApiKey(data: Partial<ApiKey>): Promise<ApiKey> {
+    return apiClient.post('/api-keys', data)
+  },
+  async deleteApiKey(id: string): Promise<void> {
+    return apiClient.delete(`/api-keys/${id}`)
+  },
+  async getAuditLogs(params?: { page?: number; pageSize?: number; userId?: string; action?: string }): Promise<PageData<AuditLog>> {
+    return apiClient.get('/audit-logs', { params: params as Record<string, unknown> })
+  },
+  async getSystemAlerts(params?: { status?: string; severity?: string }): Promise<SystemAlert[]> {
+    return apiClient.get('/alerts', { params: params as Record<string, unknown> })
+  },
+  async acknowledgeAlert(id: string): Promise<void> {
+    return apiClient.post(`/alerts/${id}/acknowledge`)
+  },
+  async resolveAlert(id: string): Promise<void> {
+    return apiClient.post(`/alerts/${id}/resolve`)
+  },
+  async getSettings(): Promise<SystemSettings> {
+    return apiClient.get('/settings')
+  },
+  async updateSettings(data: Partial<SystemSettings>): Promise<SystemSettings> {
+    return apiClient.put('/settings', data)
   },
 }
